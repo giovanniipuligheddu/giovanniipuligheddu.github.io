@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Giovanni Maria Puligheddu — Computer Engineering, Sapienza",
+    "description": "Computer engineering student at Sapienza University of Rome and student researcher on the IT4LIA AI Factory, working on synthetic data generation with generative AI.",
+    "ogLocale": "en_US"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "projects": "Projects",
+    "about": "About",
+    "contact": "Contact",
+    "language": "Language"
+  },
+  "hero": {
+    "tagline": "Computer engineering student at Sapienza University of Rome. I build infrastructure for generating synthetic data with generative AI.",
+    "intro": "Student researcher on the IT4LIA AI Factory, part of the EuroHPC initiative around the Leonardo supercomputer.",
+    "cv": "Download CV",
+    "contact": "Get in touch",
+    "photoAlt": "Portrait of Giovanni Maria Puligheddu"
+  },
+  "affiliations": {
+    "label": "Affiliations",
+    "items": [
+      "Sapienza University of Rome",
+      "Excellence Programme",
+      "IT4LIA AI Factory",
+      "EuroHPC · Leonardo, CINECA"
+    ]
+  },
+  "projects": {
+    "title": "Selected projects",
+    "problem": "Problem",
+    "contribution": "What I did",
+    "result": "Result",
+    "code": "Code",
+    "demo": "Demo",
+    "paper": "Paper",
+    "draft": "Draft — not published",
+    "all": "All projects on GitHub"
+  },
+  "about": {
+    "title": "About",
+    "paragraphs": [
+      "I'm a third-year student of Computer and Automation Engineering at Sapienza University of Rome, in the computer science track, and part of the university's merit-based Excellence Programme.",
+      "Since March 2026 I've been a student researcher on the IT4LIA AI Factory under the supervision of Prof. Francesco Leotta, where I work on frameworks for synthetic data generation and on the infrastructure that runs them.",
+      "I also tutor high-school students in mathematics and physics. Explaining something clearly is the best test of whether I really understand it."
+    ],
+    "languages": "Languages: Italian (native), English (C1, IELTS)."
+  },
+  "contact": {
+    "title": "Let's talk",
+    "text": "I'm open to research collaborations and graduate opportunities. Email is the fastest way to reach me.",
+    "email": "Write to me"
+  },
+  "footer": {
+    "built": "Built with Astro, hosted on GitHub Pages."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn't exist. You can go back to the home page.",
+    "home": "Back to home"
+  }
+}

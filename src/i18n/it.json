@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Giovanni Maria Puligheddu — Ingegneria Informatica, Sapienza",
+    "description": "Studente di Ingegneria Informatica alla Sapienza e student researcher nell'IT4LIA AI Factory, dove lavora sulla generazione di dati sintetici con l'AI generativa.",
+    "ogLocale": "it_IT"
+  },
+  "nav": {
+    "skip": "Vai al contenuto",
+    "projects": "Progetti",
+    "about": "Chi sono",
+    "contact": "Contatti",
+    "language": "Lingua"
+  },
+  "hero": {
+    "tagline": "Studente di Ingegneria Informatica alla Sapienza. Costruisco infrastrutture per generare dati sintetici con l'AI generativa.",
+    "intro": "Student researcher nell'IT4LIA AI Factory, parte dell'iniziativa EuroHPC attorno al supercomputer Leonardo.",
+    "cv": "Scarica il CV",
+    "contact": "Contattami",
+    "photoAlt": "Ritratto di Giovanni Maria Puligheddu"
+  },
+  "affiliations": {
+    "label": "Affiliazioni",
+    "items": [
+      "Sapienza Università di Roma",
+      "Percorso di Eccellenza",
+      "IT4LIA AI Factory",
+      "EuroHPC · Leonardo, CINECA"
+    ]
+  },
+  "projects": {
+    "title": "Progetti in evidenza",
+    "problem": "Problema",
+    "contribution": "Cosa ho fatto",
+    "result": "Risultato",
+    "code": "Codice",
+    "demo": "Demo",
+    "paper": "Paper",
+    "draft": "Bozza — non pubblicata",
+    "all": "Tutti i progetti su GitHub"
+  },
+  "about": {
+    "title": "Chi sono",
+    "paragraphs": [
+      "Sono al terzo anno di Ingegneria Informatica e Automatica alla Sapienza, curriculum Informatica, e faccio parte del Percorso di Eccellenza dell'ateneo.",
+      "Da marzo 2026 sono student researcher nell'IT4LIA AI Factory sotto la supervisione del Prof. Francesco Leotta: lavoro su framework per la generazione di dati sintetici e sull'infrastruttura che li fa girare.",
+      "Do anche ripetizioni di matematica e fisica a studenti delle superiori. Spiegare una cosa con chiarezza è il miglior test per capire se l'ho capita davvero."
+    ],
+    "languages": "Lingue: italiano (madrelingua), inglese (C1, IELTS)."
+  },
+  "contact": {
+    "title": "Parliamone",
+    "text": "Sono aperto a collaborazioni di ricerca e opportunità per la laurea magistrale. L'email è il modo più rapido per raggiungermi.",
+    "email": "Scrivimi"
+  },
+  "footer": {
+    "built": "Realizzato con Astro, ospitato su GitHub Pages."
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "text": "Questa pagina non esiste. Puoi tornare alla home.",
+    "home": "Torna alla home"
+  }
+}

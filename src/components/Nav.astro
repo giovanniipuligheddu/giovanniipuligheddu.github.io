@@ -1,0 +1,113 @@
+---
+import { site } from '../site';
+import { languages, langs, homeUrl, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="nav__brand" href={homeUrl(lang)}>{site.shortName}</a>
+
+    <nav class="nav__links" aria-label="Main">
+      <a href="#projects">{t.nav.projects}</a>
+      <a href="#about">{t.nav.about}</a>
+      <a href="#contact">{t.nav.contact}</a>
+    </nav>
+
+    <ul class="nav__langs" aria-label={t.nav.language}>
+      {langs.map((l) => (
+        <li>
+          <a
+            href={homeUrl(l)}
+            hreflang={l}
+            lang={l}
+            aria-current={l === lang ? 'page' : undefined}
+            title={languages[l]}
+          >
+            {l.toUpperCase()}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 3.75rem;
+  }
+
+  .nav__brand {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav__links {
+    display: flex;
+    gap: var(--space-6);
+    margin-left: auto;
+  }
+
+  .nav__links a,
+  .nav__langs a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: var(--text-sm);
+  }
+
+  .nav__links a:hover,
+  .nav__langs a:hover {
+    color: var(--color-text);
+  }
+
+  .nav__langs {
+    display: flex;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav__langs a {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius);
+    letter-spacing: 0.04em;
+  }
+
+  .nav__langs a[aria-current='page'] {
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+  }
+
+  /* On phones the page is one short scroll: keep brand and language only. */
+  @media (max-width: 40rem) {
+    .nav__links {
+      display: none;
+    }
+    .nav__langs {
+      margin-left: auto;
+    }
+  }
+</style>
