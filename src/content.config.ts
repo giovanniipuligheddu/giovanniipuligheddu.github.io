@@ -6,7 +6,6 @@ import { z } from 'astro/zod';
  * One Markdown file per project per language:
  *   src/content/projects/en/aifactory.md
  *   src/content/projects/it/aifactory.md
- *   src/content/projects/de/aifactory.md
  * The same file name in every language identifies the same project.
  * A missing field or a malformed URL makes the build fail.
  */

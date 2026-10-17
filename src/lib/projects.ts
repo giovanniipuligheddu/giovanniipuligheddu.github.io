@@ -12,7 +12,7 @@ const isVisible = (entry: Project) => import.meta.env.DEV || !entry.data.draft;
 
 /**
  * Published projects must exist in every language, so a card can never
- * appear in English and silently go missing in German. Fails the build otherwise.
+ * appear in English and silently go missing in Italian. Fails the build otherwise.
  */
 function assertTranslated(all: Project[]) {
   const published = all.filter((e) => !e.data.draft);

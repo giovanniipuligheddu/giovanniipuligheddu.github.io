@@ -18,7 +18,6 @@ export const site = {
   cv: {
     en: '/cv-en.pdf',
     it: '/cv-it.pdf',
-    de: '/cv-en.pdf',
   } satisfies Record<Lang, string>,
 
   // GoatCounter code (the "xxx" in xxx.goatcounter.com). Empty = analytics off.

@@ -7,10 +7,10 @@ export default defineConfig({
   site: 'https://lucianotto.github.io',
   trailingSlash: 'ignore',
   i18n: {
-    locales: ['en', 'it', 'de'],
+    locales: ['en', 'it'],
     defaultLocale: 'en',
     routing: {
-      // English at "/", Italian at "/it/", German at "/de/"
+      // English at "/", Italian at "/it/"
       prefixDefaultLocale: false,
     },
   },
