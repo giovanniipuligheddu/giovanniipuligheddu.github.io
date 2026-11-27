@@ -1,0 +1,1264 @@
+---
+/**
+ * Interactive diagram of the IT4LIA cluster: three machines as columns, every service as a
+ * row with its two copies side by side. Three ways in:
+ *   - a guided tour that follows one job (plays once when the figure comes into view, then
+ *     the reader drives it);
+ *   - any component, which opens what it does and why;
+ *   - "switch off Jetson B", a replay of a real fault test with its measured timings.
+ *
+ * Progressive enhancement: without JavaScript the panel lists every step and the fault
+ * timeline as plain text. Motion has one job, explanation: the token shows where the job is.
+ * No animation library: CSS transitions (interruptible) and a requestAnimationFrame clock.
+ */
+import { clusterCopy } from '../data/cluster';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = clusterCopy[lang];
+const fmt = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+// Data for the script. "<" escaped so the JSON can never close the script element.
+const data = JSON.stringify({
+  rows: c.rows.map((r) => ({ id: r.id, cells: r.cells })),
+  steps: c.steps.map((s) => ({ rows: s.rows, token: s.token, batch: Boolean(s.batch) })),
+  events: c.failure.events,
+  labels: { failure: c.failure.button, reset: c.failure.reset },
+  ui: c.ui,
+}).replace(/</g, '\\u003c');
+---
+
+<figure class="cluster" data-cluster data-mode="tour">
+  <figcaption class="cluster__head">
+    <h4 class="cluster__title">{c.title}</h4>
+    <p class="cluster__intro">{c.intro}</p>
+    <div class="cluster__controls" data-controls hidden>
+      <button type="button" class="button button--primary" data-action="tour">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>
+        <span data-tour-label>{c.ui.tour}</span>
+      </button>
+      <button type="button" class="button" data-action="failure" aria-pressed="false">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+        <span data-failure-label>{c.failure.button}</span>
+      </button>
+    </div>
+  </figcaption>
+
+  <div class="cluster__body">
+    <div class="cluster__stage">
+      <div class="matrix" data-matrix style={`--rows: ${c.rows.length}; --rows-m: ${c.rows.length * 2}`}>
+        <!-- Machine columns, drawn behind the cells -->
+        <div class="machine machine--a" aria-hidden="true"></div>
+        <div class="machine machine--b" data-machine-b aria-hidden="true"></div>
+        <div class="machine machine--pc" aria-hidden="true"></div>
+
+        <div class="matrix__corner" aria-hidden="true"></div>
+        {c.machines.map((m, i) => (
+          <div class:list={['machine__head', `machine__head--${['a', 'b', 'pc'][i]}`]}>
+            <span class="machine__name">{m.name}</span>
+            <span class="machine__sub">{m.sub}</span>
+            {i === 1 && <span class="machine__offline" data-offline-badge hidden>{c.ui.offline}</span>}
+          </div>
+        ))}
+
+        {c.rows.map((row, r) => (
+          <>
+            <button
+              type="button"
+              class="matrix__label"
+              data-row-label={row.id}
+              aria-pressed="false"
+              style={`--gr: ${r + 2}; --gr-m: ${2 * r + 2}`}
+            >
+              {row.name}
+            </button>
+            {row.cells.map((cell, col) => (
+              <span
+                class="cell"
+                data-cell={`${row.id}:${col}`}
+                data-state={cell.state}
+                style={`--gr: ${r + 2}; --gr-m: ${2 * r + 3}; --gc: ${col + 2}; --gc-m: ${col + 1}`}
+              >
+                <span class="cell__label">{cell.label}</span>
+              </span>
+            ))}
+          </>
+        ))}
+
+        <span class="token" data-token aria-hidden="true">
+          <span class="token__stack"></span>
+          <span class="token__text">job</span>
+          <span class="token__batch">× 40</span>
+        </span>
+      </div>
+
+      <p class="cluster__legend">
+        <span class="legend__item"><span class="legend__swatch legend__swatch--lead"></span>{c.ui.legendLead}</span>
+        <span class="legend__item"><span class="legend__swatch legend__swatch--idle"></span>{c.ui.legendIdle}</span>
+        <span class="legend__note">{c.ui.snapshot}</span>
+      </p>
+    </div>
+
+    <div class="panel" data-panel>
+      <!-- Tour: without JS, the whole list; with JS, one step at a time -->
+      <section class="panel__mode" data-mode-panel="tour" aria-live="polite">
+        <ol class="steps" data-steps>
+          {c.steps.map((s, i) => (
+            <li class="step" data-step={i}>
+              <h5 class="step__title">{s.title}</h5>
+              <p class="step__text">{s.text}</p>
+              {s.note && <p class="step__note">{s.note}</p>}
+            </li>
+          ))}
+        </ol>
+        <div class="stepnav" data-stepnav hidden>
+          <button type="button" class="button button--icon" data-action="prev" aria-label={c.ui.prev}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <span class="stepnav__count" data-step-count>{fmt(c.ui.stepOf, { n: 1, total: c.steps.length })}</span>
+          <button type="button" class="button button--icon" data-action="next" aria-label={c.ui.next}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <span class="stepnav__bar" aria-hidden="true"><span class="stepnav__fill" data-step-fill></span></span>
+        </div>
+        <p class="panel__hint" data-hint hidden>{c.ui.hint}</p>
+      </section>
+
+      <!-- Component details -->
+      <section class="panel__mode" data-mode-panel="detail" hidden aria-live="polite">
+        {c.rows.map((row) => (
+          <div class="detail" data-detail={row.id} hidden>
+            <h5 class="detail__title">{row.name}</h5>
+            <p class="detail__text">{row.detail}</p>
+            {row.why && (
+              <p class="detail__why">
+                <strong>{c.ui.whyLabel}.</strong> {row.why}
+              </p>
+            )}
+          </div>
+        ))}
+        <button type="button" class="button panel__back" data-action="back">{c.ui.close}</button>
+      </section>
+
+      <!-- Fault replay -->
+      <section class="panel__mode panel__mode--failure" data-mode-panel="failure" aria-live="polite">
+        <h5 class="failure__title">{c.failure.title}</h5>
+        <p class="failure__intro">{c.failure.intro}</p>
+        <p class="failure__clock" data-clock hidden>{fmt(c.ui.clock, { s: 0 })}</p>
+        <ol class="events">
+          {c.failure.events.map((e, i) => (
+            <li class="event" data-event={i}>
+              <span class="event__t">{e.t === null ? '–' : `+${e.t} s`}</span>
+              <span class="event__text">{e.text}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="failure__end" data-failure-end>
+          <p class="failure__outcome">{c.failure.outcome}</p>
+          <p class="failure__limits">{c.failure.limits}</p>
+          <p class="failure__source">{c.failure.source}</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="generators">
+    <h5 class="generators__title">{c.generators.title}</h5>
+    <ul class="generators__list">
+      {c.generators.items.map((g) => (
+        <li class:list={['gen', { 'gen--next': !g.live }]}>
+          <span class="gen__name">{g.name}</span>
+          <span class="gen__engine">{g.engine}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="generators__legend">
+      <span class="gen-key gen-key--live">{c.generators.live}</span>
+      <span class="gen-key gen-key--next">{c.generators.next}</span>
+    </p>
+  </div>
+
+  <script type="application/json" data-cluster-data set:html={data} />
+</figure>
+
+<script>
+  type CellState = 'active' | 'lead' | 'idle' | 'down' | 'ro' | 'none';
+  interface Data {
+    rows: { id: string; cells: { label: string; state: CellState }[] }[];
+    steps: { rows: string[]; token: [string, number]; batch: boolean }[];
+    events: {
+      t: number | null;
+      changes: { row: string; col: number; label: string; state: CellState }[];
+    }[];
+    labels: { failure: string; reset: string };
+    ui: Record<string, string>;
+  }
+
+  const AUTOPLAY_MS = 4200;
+  const FAILURE_SCALE = 90; // ms of animation per second of real time: 80 s → ~7 s
+
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (s: string, vars: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+  function setup(root: HTMLElement) {
+    const data: Data = JSON.parse(root.querySelector('[data-cluster-data]')!.textContent || '{}');
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T & HTMLElement>(sel)!;
+    const qa = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+
+    const matrix = q('[data-matrix]');
+    const panel = q('[data-panel]');
+    const token = q('[data-token]');
+    const steps = qa('[data-step]');
+    const stepCount = q('[data-step-count]');
+    const stepFill = q('[data-step-fill]');
+    const tourLabel = q('[data-tour-label]');
+    const failureBtn = q<HTMLButtonElement>('[data-action="failure"]');
+    const failureLabel = q('[data-failure-label]');
+    const clock = q('[data-clock]');
+    const events = qa('[data-event]');
+    const failureEnd = q('[data-failure-end]');
+    const offlineBadge = q('[data-offline-badge]');
+    const machineB = q('[data-machine-b]');
+    const labels = qa('[data-row-label]');
+    const cell = (row: string, col: number) => root.querySelector<HTMLElement>(`[data-cell="${row}:${col}"]`)!;
+
+    let mode: 'tour' | 'detail' | 'failure' = 'tour';
+    let step = 0;
+    let touring = false; // the tour has started at least once: dim what is not involved
+    let autoplay: number | undefined;
+    let autoplayDone = false;
+    let failureRaf: number | undefined;
+    const failureTimers: number[] = [];
+
+    function setModePanels(next: string) {
+      qa('[data-mode-panel]').forEach((p) => (p.hidden = p.dataset.modePanel !== next));
+    }
+
+    // ---- Enhance: JS is here, switch from "everything listed" to the interactive view.
+    root.classList.add('is-enhanced');
+    q('[data-controls]').hidden = false;
+    q('[data-stepnav]').hidden = false;
+    q('[data-hint]').hidden = false;
+    setModePanels('tour');
+
+    // ---- Cells
+    function setCell(row: string, col: number, label: string, state: CellState) {
+      const el = cell(row, col);
+      if (!el) return;
+      const text = el.querySelector<HTMLElement>('.cell__label')!;
+      if (el.dataset.state === state && text.textContent === label) return;
+      el.dataset.state = state;
+      el.classList.remove('is-changing');
+      void el.offsetWidth; // restart the short crossfade
+      el.classList.add('is-changing');
+      text.textContent = label;
+    }
+
+    function resetCells() {
+      for (const row of data.rows) row.cells.forEach((c, col) => setCell(row.id, col, c.label, c.state));
+      qa('.cell').forEach((el) => el.classList.remove('is-changing'));
+      machineB.classList.remove('is-down');
+      offlineBadge.hidden = true;
+    }
+
+    function light(rows: string[]) {
+      const set = new Set(rows);
+      qa('[data-cell]').forEach((el) => el.classList.toggle('is-lit', set.has(el.dataset.cell!.split(':')[0])));
+      labels.forEach((el) => el.classList.toggle('is-lit', set.has(el.dataset.rowLabel!)));
+    }
+
+    // ---- Token: positioned with a transform so the move is a cheap, interruptible transition.
+    function placeToken(row: string, col: number) {
+      const target = cell(row, col);
+      if (!target) return;
+      // Wide cells: inside, on the right. Narrow cells: on the top-right corner, like a badge,
+      // so the token never covers the cell's label.
+      const narrow = target.offsetWidth < 180;
+      const x = target.offsetLeft + target.offsetWidth - token.offsetWidth - (narrow ? -4 : 8);
+      const y = narrow
+        ? target.offsetTop - token.offsetHeight / 2
+        : target.offsetTop + (target.offsetHeight - token.offsetHeight) / 2;
+      token.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+
+    // ---- Tour
+    function showStep(i: number, { user = false } = {}) {
+      step = Math.max(0, Math.min(data.steps.length - 1, i));
+      const s = data.steps[step];
+      touring = true;
+      root.classList.add('is-touring');
+      steps.forEach((li, n) => li.toggleAttribute('data-current', n === step));
+      stepCount.textContent = fmt(data.ui.stepOf, { n: step + 1, total: data.steps.length });
+      stepFill.style.transform = `scaleX(${(step + 1) / data.steps.length})`;
+      light(s.rows);
+      const appearing = !token.classList.contains('is-visible');
+      token.classList.toggle('is-batch', s.batch);
+      if (appearing) {
+        // Appear in place: no flight from the corner of the matrix.
+        token.style.transition = 'none';
+        placeToken(s.token[0], s.token[1]);
+        void token.offsetWidth;
+        token.style.transition = '';
+      } else {
+        placeToken(s.token[0], s.token[1]);
+      }
+      token.classList.add('is-visible');
+      if (user) {
+        stopAutoplay();
+        revealOnNarrow(s.token[0], s.token[1]);
+      }
+      if (step === data.steps.length - 1) tourLabel.textContent = data.ui.replay;
+    }
+
+    // On narrow screens the panel rests on the bottom edge and can cover the row the reader
+    // just moved to: bring that row into the visible band above the panel. Only after the
+    // reader's own action, never during the autoplay.
+    function revealOnNarrow(row: string, col: number) {
+      if (!window.matchMedia('(max-width: 64rem)').matches) return;
+      const target = cell(row, col);
+      if (!target) return;
+      const top = 64; // under the sticky navigation
+      const bottom = Math.min(panel.getBoundingClientRect().top, window.innerHeight) - 8;
+      const r = target.getBoundingClientRect();
+      if (r.top >= top && r.bottom <= bottom) return;
+      const delta = r.top + r.height / 2 - (top + (bottom - top) / 2);
+      window.scrollBy({ top: delta, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      autoplay = window.setInterval(() => {
+        if (document.hidden) return;
+        if (step >= data.steps.length - 1) return stopAutoplay();
+        showStep(step + 1);
+      }, AUTOPLAY_MS);
+    }
+
+    function stopAutoplay() {
+      if (autoplay !== undefined) window.clearInterval(autoplay);
+      autoplay = undefined;
+    }
+
+    // ---- Modes
+    function setMode(next: typeof mode) {
+      mode = next;
+      root.dataset.mode = next;
+      setModePanels(next);
+    }
+
+    function openDetail(id: string) {
+      stopAutoplay();
+      if (mode === 'failure') endFailure();
+      setMode('detail');
+      qa('[data-detail]').forEach((d) => (d.hidden = d.dataset.detail !== id));
+      labels.forEach((l) => l.setAttribute('aria-pressed', String(l.dataset.rowLabel === id)));
+      root.classList.add('is-touring');
+      light([id]);
+      token.classList.remove('is-visible');
+    }
+
+    function backToTour() {
+      labels.forEach((l) => l.setAttribute('aria-pressed', 'false'));
+      setMode('tour');
+      showStep(step);
+    }
+
+    // ---- Failure replay
+    function startFailure() {
+      stopAutoplay();
+      setMode('failure');
+      failureBtn.setAttribute('aria-pressed', 'true');
+      failureLabel.textContent = data.labels.reset;
+      labels.forEach((l) => l.setAttribute('aria-pressed', 'false'));
+      token.classList.remove('is-visible');
+      root.classList.remove('is-touring');
+      light([]);
+      resetCells();
+      events.forEach((e) => e.classList.remove('is-shown'));
+      failureEnd.classList.remove('is-shown');
+      clock.hidden = false;
+
+      const last = Math.max(...data.events.map((e) => e.t ?? 0));
+      const scale = reduceMotion() ? FAILURE_SCALE / 2 : FAILURE_SCALE;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const s = Math.min(last, Math.floor((now - t0) / scale));
+        clock.textContent = fmt(data.ui.clock, { s });
+        if (s < last) failureRaf = requestAnimationFrame(tick);
+      };
+      failureRaf = requestAnimationFrame(tick);
+
+      data.events.forEach((e, i) => {
+        failureTimers.push(
+          window.setTimeout(() => {
+            if (i === 0) {
+              machineB.classList.add('is-down');
+              offlineBadge.hidden = false;
+            }
+            e.changes.forEach((ch) => setCell(ch.row, ch.col, ch.label, ch.state));
+            events[i].classList.add('is-shown');
+          }, (e.t ?? 0) * scale),
+        );
+      });
+      failureTimers.push(window.setTimeout(() => failureEnd.classList.add('is-shown'), last * scale + 400));
+    }
+
+    function endFailure() {
+      failureTimers.splice(0).forEach((t) => window.clearTimeout(t));
+      if (failureRaf !== undefined) cancelAnimationFrame(failureRaf);
+      failureBtn.setAttribute('aria-pressed', 'false');
+      failureLabel.textContent = data.labels.failure;
+      clock.hidden = true;
+      resetCells();
+    }
+
+
+    // ---- Events
+    root.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement;
+      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+      const rowId = target.closest<HTMLElement>('[data-row-label]')?.dataset.rowLabel;
+      if (rowId) {
+        if (mode === 'detail' && labels.find((l) => l.dataset.rowLabel === rowId)?.getAttribute('aria-pressed') === 'true') {
+          backToTour();
+        } else {
+          openDetail(rowId);
+        }
+        return;
+      }
+      switch (action) {
+        case 'tour':
+          if (mode === 'failure') endFailure();
+          labels.forEach((l) => l.setAttribute('aria-pressed', 'false'));
+          setMode('tour');
+          tourLabel.textContent = data.ui.tour;
+          showStep(0);
+          startAutoplay();
+          break;
+        case 'prev':
+          showStep(step - 1, { user: true });
+          break;
+        case 'next':
+          showStep(step + 1, { user: true });
+          break;
+        case 'back':
+          backToTour();
+          break;
+        case 'failure':
+          if (mode === 'failure') {
+            endFailure();
+            setMode('tour');
+            showStep(step);
+          } else {
+            startFailure();
+          }
+          break;
+      }
+    });
+
+    // Any deliberate input stops the autoplay: the reader is in charge.
+    root.addEventListener('pointerdown', () => stopAutoplay());
+
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && mode !== 'tour') {
+        if (mode === 'failure') endFailure();
+        backToTour();
+        return;
+      }
+      if (mode !== 'tour') return;
+      if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        showStep(step + 1, { user: true });
+      } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        showStep(step - 1, { user: true });
+      }
+    });
+
+    // Keep the token on its cell when the layout changes (resize, font swap).
+    new ResizeObserver(() => {
+      if (mode === 'tour' && touring) placeToken(data.steps[step].token[0], data.steps[step].token[1]);
+    }).observe(matrix);
+
+    // The tour plays once, the first time most of the figure is on screen.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || autoplayDone) return;
+        autoplayDone = true;
+        io.disconnect();
+        if (mode !== 'tour') return;
+        showStep(0);
+        if (!reduceMotion()) startAutoplay();
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(matrix);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-cluster]').forEach(setup);
+</script>
+
+<style>
+  .cluster {
+    margin: 0;
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  /* ---------- Head ---------- */
+  .cluster__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-3) var(--space-8);
+  }
+
+  .cluster__title {
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+  }
+
+  .cluster__intro {
+    grid-column: 1;
+    color: var(--color-ink-muted);
+    max-width: 56ch;
+  }
+
+  .cluster__controls {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .cluster__controls[hidden] {
+    display: none;
+  }
+
+  .cluster__controls .button[aria-pressed='true'] {
+    background: var(--color-sheet);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  /* ---------- Layout ---------- */
+  .cluster__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .cluster__stage {
+    display: grid;
+    gap: var(--space-4);
+    padding: clamp(0.75rem, 0.25rem + 1.5vw, 1.5rem);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-sheet);
+    background-image:
+      linear-gradient(var(--color-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    box-shadow: var(--edge);
+  }
+
+  /* ---------- Matrix ---------- */
+  .matrix {
+    position: relative;
+    /* Cells and token stack only among themselves, never above the panel. */
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr) 6.5rem;
+    grid-template-rows: auto repeat(var(--rows), minmax(2.6rem, auto));
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+  }
+
+  .machine {
+    grid-row: 1 / -1;
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--edge-strong), var(--shadow-soft);
+    transition: background-color 400ms ease, opacity 400ms ease;
+  }
+
+  .machine--a {
+    grid-column: 2;
+  }
+  .machine--b {
+    grid-column: 3;
+  }
+  .machine--pc {
+    grid-column: 4;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      var(--color-rule) 6px 7px
+    );
+    box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  }
+
+  .machine--b.is-down {
+    background: repeating-linear-gradient(-45deg, var(--color-paper) 0 6px, var(--color-rule) 6px 7px);
+    opacity: 0.85;
+  }
+
+  .matrix__corner {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .machine__head {
+    grid-row: 1;
+    position: relative;
+    display: grid;
+    gap: 0.1rem;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    z-index: 1;
+  }
+  .machine__head--a {
+    grid-column: 2;
+  }
+  .machine__head--b {
+    grid-column: 3;
+  }
+  .machine__head--pc {
+    grid-column: 4;
+    padding-inline: var(--space-3);
+  }
+
+  .machine__name {
+    font-weight: 600;
+    font-stretch: var(--stretch-display);
+    font-size: var(--text-lg);
+    line-height: 1.1;
+  }
+
+  .machine__sub {
+    font-size: 0.8125rem;
+    color: var(--color-ink-subtle);
+    line-height: 1.3;
+  }
+
+  .machine__offline {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .machine__offline[hidden] {
+    display: none;
+  }
+
+  /* Row label: a real button, the way into each component's details. */
+  .matrix__label {
+    grid-row: var(--gr);
+    grid-column: 1;
+    z-index: 1;
+    align-self: center;
+    justify-self: start;
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    margin-left: -0.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-ink-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      color var(--duration-hover) ease,
+      background-color var(--duration-hover) ease,
+      opacity 200ms ease;
+  }
+
+  .matrix__label.is-lit,
+  .matrix__label[aria-pressed='true'] {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .matrix__label[aria-pressed='true'] {
+    background: var(--color-cobalt-wash);
+    color: var(--color-cobalt-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .matrix__label:hover {
+      color: var(--color-ink);
+      background: color-mix(in srgb, var(--color-paper) 70%, transparent);
+    }
+  }
+
+  /* ---------- Cells ---------- */
+  .cell {
+    grid-row: var(--gr);
+    grid-column: var(--gc);
+    z-index: 1;
+    align-self: center;
+    margin-inline: var(--space-2);
+    min-height: 2.15rem;
+    display: flex;
+    align-items: center;
+    padding: 0 0.65rem;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    transition:
+      background-color 300ms ease,
+      box-shadow 300ms ease,
+      color 300ms ease,
+      opacity 200ms ease;
+  }
+
+  .cell[data-state='active'] {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    box-shadow: var(--edge);
+  }
+
+  .cell[data-state='lead'] {
+    background: var(--color-cobalt-wash);
+    color: var(--color-cobalt-deep);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-cobalt) 45%, transparent);
+  }
+
+  .cell[data-state='idle'] {
+    background: transparent;
+    color: var(--color-ink-muted);
+    outline: 1px dashed var(--color-ink-subtle);
+    outline-offset: -1px;
+  }
+
+  .cell[data-state='down'] {
+    background: transparent;
+    color: var(--color-ink-subtle);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-rule-strong);
+  }
+
+  .cell[data-state='ro'] {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    font-style: italic;
+    outline: 1px dashed var(--color-ink-subtle);
+    outline-offset: -1px;
+  }
+
+  .cell[data-state='none'] {
+    visibility: hidden;
+  }
+
+  /* A label that changes state crossfades through a short blur instead of swapping. */
+  .cell.is-changing .cell__label {
+    animation: cell-swap 420ms var(--ease-out);
+  }
+
+  @keyframes cell-swap {
+    from {
+      opacity: 0.2;
+      filter: blur(3px);
+    }
+  }
+
+  /* Tour focus: rows not involved step back. */
+  .cluster.is-touring .cell:not(.is-lit),
+  .cluster.is-touring .matrix__label:not(.is-lit):not([aria-pressed='true']) {
+    opacity: 0.4;
+  }
+
+  .cell.is-lit[data-state='active'],
+  .cell.is-lit[data-state='idle'] {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    outline-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .cell.is-lit[data-state='lead'] {
+    box-shadow: inset 0 0 0 1.5px var(--color-cobalt);
+  }
+
+  /* ---------- Token ---------- */
+  .token {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 1.4rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--color-cobalt);
+    color: var(--color-on-ink);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    box-shadow: 0 2px 6px -1px rgb(29 78 216 / 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 560ms var(--ease-in-out),
+      opacity 200ms ease;
+    will-change: transform;
+  }
+
+  .token.is-visible {
+    opacity: 1;
+  }
+
+  .token__batch,
+  .token__stack {
+    display: none;
+  }
+
+  .token.is-batch .token__batch {
+    display: inline;
+    font-weight: 600;
+  }
+
+  /* Batch: the stack behind the token shows many units sharing the GPU. */
+  .token.is-batch .token__stack {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    opacity: 0.35;
+    animation: token-stack 1600ms var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes token-stack {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(5px, -5px);
+      box-shadow: 5px -5px 0 var(--color-cobalt);
+    }
+  }
+
+  /* ---------- Legend ---------- */
+  .cluster__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    font-size: 0.8125rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .legend__swatch {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 3px;
+  }
+
+  .legend__swatch--lead {
+    background: var(--color-cobalt-wash);
+    box-shadow: inset 0 0 0 1px var(--color-cobalt);
+  }
+
+  .legend__swatch--idle {
+    outline: 1px dashed var(--color-ink-subtle);
+    outline-offset: -1px;
+  }
+
+  .legend__note {
+    flex-basis: 100%;
+  }
+
+  /* ---------- Panel ---------- */
+  .panel {
+    position: sticky;
+    top: 5rem;
+    min-height: 16rem;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--edge-strong), var(--shadow-soft);
+  }
+
+  .panel__mode[hidden] {
+    display: none;
+  }
+
+  .steps {
+    list-style: none;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .cluster.is-enhanced .step {
+    display: none;
+  }
+
+  .cluster.is-enhanced .step[data-current] {
+    display: block;
+    animation: panel-in 320ms var(--ease-out);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .step__title,
+  .detail__title,
+  .failure__title {
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-2);
+  }
+
+  .step__text,
+  .detail__text,
+  .failure__intro {
+    color: var(--color-ink-muted);
+  }
+
+  .step__note {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .stepnav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .stepnav[hidden] {
+    display: none;
+  }
+
+  .stepnav .button--icon {
+    width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .stepnav__count {
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stepnav__bar {
+    grid-column: 1 / -1;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-rule);
+    overflow: hidden;
+  }
+
+  .stepnav__fill {
+    display: block;
+    height: 100%;
+    background: var(--color-cobalt);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .panel__hint {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-ink-subtle);
+  }
+
+  .panel__hint[hidden] {
+    display: none;
+  }
+
+  .detail__why {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+
+  .panel__back {
+    margin-top: var(--space-6);
+  }
+
+  /* Failure */
+  .failure__clock {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .failure__clock[hidden] {
+    display: none;
+  }
+
+  .events {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .event {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .event__t {
+    font-family: var(--font-mono);
+    color: var(--color-cobalt);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cluster.is-enhanced .event,
+  .cluster.is-enhanced .failure__end {
+    display: none;
+  }
+
+  .cluster.is-enhanced .event.is-shown {
+    display: grid;
+    animation: panel-in 320ms var(--ease-out);
+  }
+
+  .cluster.is-enhanced .failure__end.is-shown {
+    display: grid;
+    animation: panel-in 320ms var(--ease-out);
+  }
+
+  .failure__end {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+
+  .failure__outcome {
+    font-weight: 500;
+  }
+
+  .failure__limits {
+    color: var(--color-ink-muted);
+  }
+
+  .failure__source {
+    color: var(--color-ink-subtle);
+    font-size: 0.8125rem;
+  }
+
+  /* ---------- Generators ---------- */
+  .generators {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .generators__title {
+    font-size: var(--text-base);
+  }
+
+  .generators__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  .gen {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--edge-strong);
+    font-size: var(--text-sm);
+  }
+
+  .gen__engine {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .gen--next {
+    background: transparent;
+    box-shadow: none;
+    outline: 1px dashed var(--color-ink-subtle);
+    outline-offset: -1px;
+    color: var(--color-ink-muted);
+  }
+
+  .generators__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    font-size: 0.8125rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .gen-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .gen-key::before {
+    content: '';
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 3px;
+  }
+
+  .gen-key--live::before {
+    background: var(--color-paper);
+    box-shadow: var(--edge-strong);
+  }
+
+  .gen-key--next::before {
+    outline: 1px dashed var(--color-ink-subtle);
+    outline-offset: -1px;
+  }
+
+  /* ---------- Narrow screens ---------- */
+  @media (max-width: 64rem) {
+    .cluster__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* The explanation stays in view while the diagram scrolls past, like a sheet resting on
+       the bottom edge; it settles in place at the end of the figure. */
+    .panel {
+      position: sticky;
+      top: auto;
+      bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      min-height: 0;
+      max-height: 48svh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      z-index: 5;
+      padding: var(--space-5);
+      box-shadow: var(--edge-strong), 0 -2px 4px rgb(18 28 48 / 0.04), 0 12px 32px -8px rgb(18 28 48 / 0.28);
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .cluster__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cluster__controls {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    /* Labels move above their row; the three machines keep their columns. */
+    .matrix {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 4.75rem;
+      grid-template-rows: auto repeat(var(--rows-m), auto);
+      row-gap: 0;
+    }
+    .machine--a,
+    .machine__head--a {
+      grid-column: 1;
+    }
+    .machine--b,
+    .machine__head--b {
+      grid-column: 2;
+    }
+    .machine--pc,
+    .machine__head--pc {
+      grid-column: 3;
+    }
+    .machine__head {
+      padding: var(--space-3) var(--space-3) var(--space-2);
+    }
+    .machine__name {
+      font-size: var(--text-base);
+    }
+    .machine__sub {
+      font-size: 0.75rem;
+    }
+    .machine__head--pc {
+      padding-inline: var(--space-2);
+    }
+    .machine__head--pc .machine__name {
+      font-size: var(--text-sm);
+    }
+    .machine__head--pc .machine__sub {
+      font-size: 0.6875rem;
+    }
+    .matrix__corner {
+      display: none;
+    }
+    .matrix__label {
+      grid-row: var(--gr-m);
+      grid-column: 1 / -1;
+      margin: var(--space-2) 0 0 var(--space-1);
+      padding: 0.25rem 0.4rem;
+      font-size: 0.8125rem;
+    }
+    .cell {
+      grid-row: var(--gr-m);
+      grid-column: var(--gc-m);
+      margin-inline: var(--space-1);
+      padding: 0 0.5rem;
+      font-size: 0.75rem;
+      min-height: 2rem;
+    }
+  }
+
+  /* ---------- Reduced motion: no travel, no loops; fades stay ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .token {
+      transition: opacity 200ms ease;
+    }
+    .token.is-batch .token__stack {
+      animation: none;
+      transform: translate(4px, -4px);
+    }
+    .cell.is-changing .cell__label {
+      animation: none;
+    }
+    .cluster.is-enhanced .step[data-current],
+    .cluster.is-enhanced .event.is-shown,
+    .cluster.is-enhanced .failure__end.is-shown {
+      animation: none;
+    }
+  }
+</style>

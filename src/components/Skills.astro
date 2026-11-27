@@ -1,0 +1,45 @@
+---
+import { useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container">
+    <h2 id="skills-title" class="section__heading">{t.skills.title}</h2>
+    <dl class="skills">
+      {t.skills.groups.map((group) => (
+        <div class="skills__row">
+          <dt class="skills__name">{group.name}</dt>
+          <dd class="skills__items">{group.items.join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-8) var(--space-12);
+  }
+
+  .skills__row {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .skills__name {
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  .skills__items {
+    color: var(--color-ink-muted);
+  }
+</style>

@@ -1,60 +1,87 @@
 /*
- * Design tokens: the only place where colours, type and spacing are defined.
- * The visual design phase changes values here, not inside components.
+ * Design tokens: the only place where colours, type, space and motion are
+ * defined. Components use these variables and never hard-code values.
+ *
+ * World: an engineer's working drawing. White paper, blue-black ink, one
+ * cobalt line colour for flows and links. IBM Plex in three voices.
  */
 :root {
-  /* Colour — light */
-  --color-bg: #fbfaf7;
-  --color-surface: #ffffff;
-  --color-text: #1c1b19;
-  --color-text-muted: #5c5a55;
-  --color-border: #e4e1da;
-  --color-accent: #1f4e79;
-  --color-accent-hover: #163a5c;
-  --color-on-accent: #ffffff;
-  --color-accent-soft: #e8eef5;
+  /* Colour — light (default: read in daylight, at a desk) */
+  --color-paper: #ffffff;
+  --color-sheet: #f4f6f9;
+  --color-ink: #121c30;
+  --color-ink-muted: #475169;
+  --color-ink-subtle: #5f6880;
+  --color-rule: rgb(18 28 48 / 0.12);
+  --color-rule-strong: rgb(18 28 48 / 0.22);
+  --color-cobalt: #1d4ed8;
+  --color-cobalt-deep: #173ea8;
+  --color-cobalt-wash: #eaf0fd;
+  --color-on-ink: #ffffff;
 
-  /* Type */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  /* Type: one family, three voices */
+  --font-sans: 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --stretch-display: 78%;
 
+  /* Scale after The Elements of Typographic Style: 14 · 17 · 21 · 28 · 36 · display */
   --text-sm: 0.875rem;
   --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
-  --text-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem);
-  --leading: 1.65;
+  --text-lg: 1.3125rem;
+  --text-xl: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
+  --text-display: clamp(3rem, 1.6rem + 6.2vw, 6rem);
+  --leading: 1.6;
+  --leading-tight: 1.1;
 
-  /* Space */
+  /* Space: 4px base */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --space-section: clamp(3.5rem, 2rem + 6vw, 6rem);
+  --space-section: clamp(4.5rem, 3rem + 6vw, 8rem);
 
   /* Layout */
-  --content-width: 68rem;
-  --prose-width: 40rem;
-  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
-  --radius: 0.5rem;
-  --radius-lg: 0.875rem;
+  --content-width: 72rem;
+  --measure: 65ch;
+  --gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  --radius-sm: 0.25rem;
+  --radius: 0.375rem;
+  --radius-lg: 0.625rem;
+
+  /* Edges and depth: semi-transparent hairlines, soft offset shadows */
+  --edge: 0 0 0 1px var(--color-rule);
+  --edge-strong: 0 0 0 1px var(--color-rule-strong);
+  --shadow-soft: 0 1px 2px rgb(18 28 48 / 0.06), 0 4px 12px -4px rgb(18 28 48 / 0.1);
+
+  /* Motion: strong custom curves, the built-in easings are too weak */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-press: 160ms;
+  --duration-hover: 150ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #141412;
-    --color-surface: #1c1c19;
-    --color-text: #ecebe6;
-    --color-text-muted: #a8a59d;
-    --color-border: #2f2e2a;
-    --color-accent: #8fb8e0;
-    --color-accent-hover: #b3cfeb;
-    --color-on-accent: #0f1f30;
-    --color-accent-soft: #1d2a37;
+    /* The same drawing, in blueprint: navy sheet, pale ink. */
+    --color-paper: #0d1424;
+    --color-sheet: #131c30;
+    --color-ink: #e4e8f1;
+    --color-ink-muted: #a6aec2;
+    --color-ink-subtle: #8a93aa;
+    --color-rule: rgb(228 232 241 / 0.12);
+    --color-rule-strong: rgb(228 232 241 / 0.22);
+    --color-cobalt: #8eaaff;
+    --color-cobalt-deep: #b4c7ff;
+    --color-cobalt-wash: #18244a;
+    --color-on-ink: #0d1424;
+
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px -4px rgb(0 0 0 / 0.5);
   }
 }

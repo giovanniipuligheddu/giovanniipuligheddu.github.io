@@ -1,59 +1,132 @@
 {
   "meta": {
     "title": "Giovanni Maria Puligheddu — Ingegneria Informatica, Sapienza",
-    "description": "Studente di Ingegneria Informatica alla Sapienza e student researcher nell'IT4LIA AI Factory, dove lavora sulla generazione di dati sintetici con l'AI generativa.",
+    "description": "Studente di Ingegneria Informatica alla Sapienza e student researcher nell’IT4LIA AI Factory: sviluppa sistemi per la generazione di dati sintetici e l’infrastruttura distribuita su cui girano.",
     "ogLocale": "it_IT"
   },
   "nav": {
     "skip": "Vai al contenuto",
-    "projects": "Progetti",
-    "about": "Chi sono",
+    "main": "Principale",
+    "research": "Ricerca",
+    "experience": "Esperienza",
+    "skills": "Competenze",
     "contact": "Contatti",
     "language": "Lingua"
   },
   "hero": {
-    "tagline": "Studente di Ingegneria Informatica alla Sapienza. Costruisco infrastrutture per generare dati sintetici con l'AI generativa.",
-    "intro": "Student researcher nell'IT4LIA AI Factory, parte dell'iniziativa EuroHPC attorno al supercomputer Leonardo.",
+    "statement": "Costruisco sistemi per l’AI generativa: pipeline di dati sintetici e l’infrastruttura distribuita su cui girano.",
+    "intro": "Studente all’ultimo anno della triennale in Ingegneria Informatica alla Sapienza di Roma e student researcher in IT4LIA, la AI Factory EuroHPC costruita attorno al supercomputer Leonardo.",
     "cv": "Scarica il CV",
-    "contact": "Contattami",
+    "email": "Scrivimi",
     "photoAlt": "Ritratto di Giovanni Maria Puligheddu"
   },
-  "affiliations": {
-    "label": "Affiliazioni",
-    "items": [
-      "Sapienza Università di Roma",
-      "Percorso di Eccellenza",
-      "IT4LIA AI Factory",
-      "EuroHPC · Leonardo, CINECA"
-    ]
-  },
-  "projects": {
-    "title": "Progetti in evidenza",
-    "problem": "Problema",
-    "contribution": "Cosa ho fatto",
-    "result": "Risultato",
+  "research": {
+    "title": "Ricerca",
+    "supervisedBy": "Supervisore:",
+    "built": "Cosa ho costruito",
+    "stack": "Tecnologie",
     "code": "Codice",
     "demo": "Demo",
     "paper": "Paper",
-    "draft": "Bozza — non pubblicata",
-    "all": "Tutti i progetti su GitHub"
+    "draft": "Bozza, non pubblicata"
   },
-  "about": {
-    "title": "Chi sono",
-    "paragraphs": [
-      "Sono al terzo anno di Ingegneria Informatica e Automatica alla Sapienza, curriculum Informatica, e faccio parte del Percorso di Eccellenza dell'ateneo.",
-      "Da marzo 2026 sono student researcher nell'IT4LIA AI Factory sotto la supervisione del Prof. Francesco Leotta: lavoro su framework per la generazione di dati sintetici e sull'infrastruttura che li fa girare.",
-      "Do anche ripetizioni di matematica e fisica a studenti delle superiori. Spiegare una cosa con chiarezza è il miglior test per capire se l'ho capita davvero."
+  "experience": {
+    "title": "Esperienza",
+    "educationTitle": "Formazione",
+    "coursework": "Corsi rilevanti",
+    "jobs": [
+      {
+        "period": "Mar 2026 – oggi",
+        "title": "Student Researcher",
+        "org": "IT4LIA AI Factory, Sapienza Università di Roma",
+        "text": "Progetto e sviluppo il framework di generazione di dati sintetici del progetto e l’infrastruttura cluster su cui gira, come studente triennale in un gruppo di docenti, dottorandi e ricercatori."
+      },
+      {
+        "period": "2022 – oggi",
+        "title": "Ripetizioni di matematica e fisica",
+        "org": "Roma",
+        "text": "Lezioni individuali in presenza, con esercizi e materiali di studio che preparo in LaTeX."
+      }
     ],
-    "languages": "Lingue: italiano (madrelingua), inglese (C1, IELTS)."
+    "education": [
+      {
+        "period": "Set 2024 – 2027",
+        "title": "Laurea triennale in Ingegneria Informatica e Automatica",
+        "org": "Sapienza Università di Roma, curriculum Informatica. Laurea prevista nel 2027.",
+        "highlights": "Media 27,5/30. Selezionato per merito per il Percorso di Eccellenza.",
+        "coursework": "Algoritmi e Strutture Dati; Progettazione del Software; Sistemi di Calcolo, con sistemi operativi e assembly; Fondamenti di Reti e Comunicazione Internet."
+      },
+      {
+        "period": "2022 – 2023",
+        "title": "Corsi di lingua inglese",
+        "org": "Oxford, Regno Unito (3 settimane) e Toronto, Canada (5 settimane).",
+        "highlights": "IELTS, livello C1 (2023).",
+        "coursework": ""
+      }
+    ]
+  },
+  "skills": {
+    "title": "Competenze",
+    "groups": [
+      {
+        "name": "Programmazione",
+        "items": [
+          "Python",
+          "C",
+          "Java",
+          "SQL",
+          "JavaScript"
+        ]
+      },
+      {
+        "name": "AI e ML",
+        "items": [
+          "LLM con vLLM, Ollama e LM Studio",
+          "CTGAN",
+          "modelli di diffusione (FLUX)",
+          "generazione di dati sintetici"
+        ]
+      },
+      {
+        "name": "Infrastruttura",
+        "items": [
+          "Docker e Docker Compose",
+          "Kubernetes",
+          "Ray",
+          "Linux",
+          "NVIDIA Jetson",
+          "AMD ROCm",
+          "Git"
+        ]
+      },
+      {
+        "name": "Backend e web",
+        "items": [
+          "Flask",
+          "API REST",
+          "PostgreSQL",
+          "Keycloak",
+          "React",
+          "Vite"
+        ]
+      },
+      {
+        "name": "Lingue",
+        "items": [
+          "Italiano (madrelingua)",
+          "Inglese (C1, IELTS)"
+        ]
+      }
+    ]
   },
   "contact": {
-    "title": "Parliamone",
-    "text": "Sono aperto a collaborazioni di ricerca e opportunità per la laurea magistrale. L'email è il modo più rapido per raggiungermi.",
+    "title": "Contatti",
+    "text": "Sono aperto a collaborazioni di ricerca e opportunità per la laurea magistrale. L’email è il modo più rapido per raggiungermi.",
     "email": "Scrivimi"
   },
   "footer": {
-    "built": "Realizzato con Astro, ospitato su GitHub Pages."
+    "built": "Realizzato con Astro.",
+    "source": "Codice su GitHub"
   },
   "notFound": {
     "title": "Pagina non trovata",

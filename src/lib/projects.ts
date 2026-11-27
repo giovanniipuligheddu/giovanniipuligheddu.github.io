@@ -3,15 +3,13 @@ import { langs, type Lang } from '../i18n/utils';
 
 export type Project = CollectionEntry<'projects'>;
 
-const MAX_FEATURED = 3;
-
-/** "en/aifactory" → "aifactory" */
+/** "en/it4lia" → "it4lia" */
 const slugOf = (entry: Project) => entry.id.split('/').slice(1).join('/');
 
 const isVisible = (entry: Project) => import.meta.env.DEV || !entry.data.draft;
 
 /**
- * Published projects must exist in every language, so a card can never
+ * Published projects must exist in every language, so a case study can never
  * appear in English and silently go missing in Italian. Fails the build otherwise.
  */
 function assertTranslated(all: Project[]) {
@@ -28,11 +26,10 @@ function assertTranslated(all: Project[]) {
   }
 }
 
-export async function getFeaturedProjects(lang: Lang): Promise<Project[]> {
+export async function getProjects(lang: Lang): Promise<Project[]> {
   const all = await getCollection('projects');
   assertTranslated(all);
   return all
     .filter((e) => e.id.startsWith(`${lang}/`) && isVisible(e))
-    .sort((a, b) => a.data.order - b.data.order)
-    .slice(0, MAX_FEATURED);
+    .sort((a, b) => a.data.order - b.data.order);
 }

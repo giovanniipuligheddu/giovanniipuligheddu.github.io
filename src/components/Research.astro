@@ -1,0 +1,206 @@
+---
+import { render } from 'astro:content';
+import Icon from './Icon.astro';
+import ClusterDiagram from './ClusterDiagram.astro';
+import { getProjects } from '../lib/projects';
+import { useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await Promise.all(
+  (await getProjects(lang)).map(async (entry) => ({ entry, ...(await render(entry)) })),
+);
+const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.research.paper };
+---
+
+<section id="research" class="section" aria-labelledby="research-title">
+  <div class="container">
+    <h2 id="research-title" class="section__heading">{t.research.title}</h2>
+
+    <div class="cases">
+      {projects.map(({ entry, Content }) => {
+        const { title, org, role, period, supervisor, summary, status, diagram, tags, links, draft } =
+          entry.data;
+        const projectLinks = Object.entries(links ?? {}).filter(
+          (e): e is [keyof typeof linkLabels, string] => Boolean(e[1]),
+        );
+        return (
+          <article class:list={['case', { 'case--draft': draft }]}>
+            <header class="case__head">
+              {draft && <p class="case__draft">{t.research.draft}</p>}
+              <h3 class="case__title">{title}</h3>
+              <p class="case__meta">
+                {role}, {org}. <span class="case__period">{period}</span>.
+                {supervisor && (
+                  <>
+                    {' '}
+                    {t.research.supervisedBy} {supervisor}.
+                  </>
+                )}
+              </p>
+            </header>
+
+            <p class="case__summary">{summary}</p>
+
+            {diagram && (
+              <div class="case__figure">
+                <ClusterDiagram lang={lang} />
+              </div>
+            )}
+
+            <div class="case__columns">
+              <div class="case__built">
+                <h4 class="case__subhead">{t.research.built}</h4>
+                <div class="case__body">
+                  <Content />
+                </div>
+              </div>
+
+              <aside class="case__aside">
+                {tags.length > 0 && (
+                  <div>
+                    <h4 class="case__subhead">{t.research.stack}</h4>
+                    <ul class="stack" translate="no">
+                      {tags.map((tag) => (
+                        <li>
+                          <code>{tag}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {status && <p class="case__status">{status}</p>}
+                {projectLinks.length > 0 && (
+                  <p class="case__links">
+                    {projectLinks.map(([kind, href]) => (
+                      <a class="button" href={href} rel="noopener">
+                        {linkLabels[kind]}
+                        <Icon name="arrow-up-right" size={14} />
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </aside>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cases {
+    display: grid;
+    gap: var(--space-section);
+  }
+
+  .case--draft {
+    opacity: 0.6;
+  }
+
+  .case__draft {
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-ink-muted);
+    margin-bottom: var(--space-2);
+  }
+
+  .case__title {
+    font-size: var(--text-xl);
+    letter-spacing: -0.01em;
+    max-width: 30ch;
+  }
+
+  .case__meta {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .case__period {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .case__summary {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+
+  .case__figure {
+    margin-top: var(--space-16);
+  }
+
+  .case__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: var(--space-16);
+    margin-top: var(--space-12);
+  }
+
+  .case__subhead {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+  }
+
+  .case__body :global(ul) {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    max-width: var(--measure);
+  }
+
+  .case__body :global(li) {
+    color: var(--color-ink-muted);
+  }
+
+  .case__body :global(strong) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .case__aside {
+    display: grid;
+    align-content: start;
+    gap: var(--space-8);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    list-style: none;
+  }
+
+  .stack code {
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .case__status {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .case__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 52rem) {
+    .case__columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

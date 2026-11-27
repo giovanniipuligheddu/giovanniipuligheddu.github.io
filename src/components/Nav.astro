@@ -8,16 +8,20 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const links = [
+  { href: '#research', label: t.nav.research },
+  { href: '#experience', label: t.nav.experience },
+  { href: '#skills', label: t.nav.skills },
+  { href: '#contact', label: t.nav.contact },
+];
 ---
 
 <header class="nav">
   <div class="container nav__inner">
-    <a class="nav__brand" href={homeUrl(lang)}>{site.shortName}</a>
+    <a class="nav__brand" href={homeUrl(lang)}>{site.name}</a>
 
-    <nav class="nav__links" aria-label="Main">
-      <a href="#projects">{t.nav.projects}</a>
-      <a href="#about">{t.nav.about}</a>
-      <a href="#contact">{t.nav.contact}</a>
+    <nav class="nav__links" aria-label={t.nav.main}>
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>
 
     <ul class="nav__langs" aria-label={t.nav.language}>
@@ -43,22 +47,23 @@ const t = useTranslations(lang);
     position: sticky;
     top: 0;
     z-index: 10;
-    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-paper) 86%, transparent);
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid var(--color-rule);
   }
 
   .nav__inner {
     display: flex;
     align-items: center;
     gap: var(--space-8);
-    min-height: 3.75rem;
+    min-height: 3.5rem;
   }
 
   .nav__brand {
-    font-family: var(--font-serif);
-    font-size: var(--text-lg);
-    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -69,40 +74,48 @@ const t = useTranslations(lang);
     margin-left: auto;
   }
 
-  .nav__links a,
-  .nav__langs a {
-    color: var(--color-text-muted);
+  .nav__links a {
+    color: var(--color-ink-muted);
     text-decoration: none;
     font-size: var(--text-sm);
   }
 
-  .nav__links a:hover,
-  .nav__langs a:hover {
-    color: var(--color-text);
-  }
-
   .nav__langs {
     display: flex;
-    gap: var(--space-1);
+    gap: 2px;
     list-style: none;
-    margin: 0;
-    padding: 0;
+    padding: 2px;
+    box-shadow: var(--edge);
+    border-radius: var(--radius);
   }
 
   .nav__langs a {
-    display: inline-block;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius);
-    letter-spacing: 0.04em;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 1.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-subtle);
+    text-decoration: none;
   }
 
   .nav__langs a[aria-current='page'] {
-    color: var(--color-text);
-    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    background: var(--color-sheet);
+    box-shadow: var(--edge);
   }
 
-  /* On phones the page is one short scroll: keep brand and language only. */
-  @media (max-width: 40rem) {
+  @media (hover: hover) and (pointer: fine) {
+    .nav__links a:hover,
+    .nav__langs a:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  /* On phones the page is one scroll: keep brand and language only. */
+  @media (max-width: 44rem) {
     .nav__links {
       display: none;
     }

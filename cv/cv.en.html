@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Giovanni Maria Puligheddu — CV</title>
+    <meta name="author" content="Giovanni Maria Puligheddu" />
+    <link rel="stylesheet" href="cv.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="head">
+        <div>
+          <h1>Giovanni Maria Puligheddu</h1>
+          <p class="role">Computer Engineering student, Student Researcher at IT4LIA</p>
+        </div>
+        <p class="contact">
+          Rome, Italy<br />
+          <a href="mailto:giovannimaria.puligheddu@gmail.com">giovannimaria.puligheddu@gmail.com</a><br />
+          <a href="https://giovanniipuligheddu.github.io">giovanniipuligheddu.github.io</a><br />
+          <a href="https://www.linkedin.com/in/giovanni-maria-puligheddu">linkedin.com/in/giovanni-maria-puligheddu</a><br />
+          <a href="https://github.com/giovanniipuligheddu">github.com/giovanniipuligheddu</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>Education</h2>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>B.Sc. in Computer and Automation Engineering, Computer Science track</h3>
+            <span class="date">Sep 2024 – expected 2027</span>
+          </div>
+          <p class="org">Sapienza University of Rome</p>
+          <ul>
+            <li><strong>GPA 27.5/30.</strong> Selected for the merit-based Honors Programme (Percorso di Eccellenza).</li>
+            <li>Relevant coursework: Algorithms and Data Structures, Software Design, Computer Systems (operating systems, assembly), Computer Networks and Internet Communication.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>Student Researcher</h3>
+            <span class="date">Mar 2026 – present</span>
+          </div>
+          <p class="org">IT4LIA AI Factory, Sapienza University of Rome</p>
+          <p class="context">EU-funded EuroHPC AI Factory built around the Leonardo supercomputer (CINECA). Supervisor: Prof. Francesco Leotta.</p>
+          <ul>
+            <li>Design and develop the project’s <strong>synthetic data generation framework</strong>: text, Q&amp;A and tabular data with LLMs or CTGAN, images with FLUX, behind one Flask REST API. Open-source release planned for Dec 2026.</li>
+            <li>Moved it from Docker Compose on one AMD GPU, where I worked around a driver-level VRAM leak, to a <strong>three-node Kubernetes (k3s) cluster</strong>: two NVIDIA Jetson AGX Orin and a quorum-only node, with Ray running the models.</li>
+            <li>Built the <strong>job queue</strong>: a leader-elected scheduler on PostgreSQL with per-class capacity and fairness between users; LLM jobs are split into token-sized units, so truncated replies are retried, not lost.</li>
+            <li>Made every service <strong>highly available</strong>: two replicas each, PostgreSQL with synchronous replication (CloudNativePG), S3 storage on both nodes (Garage). In fault tests the database took writes again about a minute after losing a node, with no confirmed write lost.</li>
+            <li>Serve <strong>Gemma 4 26B-A4B on vLLM</strong> with Ray Serve, chosen by benchmarking it against Qwen3.6-35B-A3B; load-tested up to 128 concurrent requests with zero errors.</li>
+            <li>Wrote the architecture design document and the test suites (192 end-to-end tests, a 42-case network-policy matrix); present progress to the University of Turin, CINECA and the other IT4LIA partners.</li>
+          </ul>
+        </div>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>Private Tutor, Mathematics and Physics</h3>
+            <span class="date">2022 – present</span>
+          </div>
+          <p class="org">Rome</p>
+          <ul>
+            <li>One-on-one lessons in person, with exercise sets and study materials written in LaTeX.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Technical skills</h2>
+        <dl class="skills">
+          <dt>Programming</dt>
+          <dd>Python, C, Java, SQL, JavaScript</dd>
+          <dt>AI and ML</dt>
+          <dd>LLM serving with vLLM, Ollama and LM Studio; Ray Serve; CTGAN; diffusion models (FLUX); synthetic data generation</dd>
+          <dt>Infrastructure</dt>
+          <dd>Kubernetes (k3s), Ray, Docker and Docker Compose, CloudNativePG, Linux, NVIDIA Jetson, AMD ROCm, Git</dd>
+          <dt>Backend and web</dt>
+          <dd>Flask, REST APIs, PostgreSQL, Keycloak, React, Vite</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Languages</h2>
+        <dl class="skills">
+          <dt>Italian</dt>
+          <dd>Native</dd>
+          <dt>English</dt>
+          <dd>C1 (IELTS, 2023); language programmes in Oxford, UK (2022) and Toronto, Canada (2023)</dd>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

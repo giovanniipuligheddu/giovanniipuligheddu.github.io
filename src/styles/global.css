@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import './tokens.css';
 
 *,
@@ -9,28 +10,42 @@
 html {
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
+  /* No grey flash on tap: controls have their own :active state instead. */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  scrollbar-color: var(--color-rule-strong) transparent;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading);
+  caret-color: var(--color-cobalt);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
-h3 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  line-height: 1.2;
+h3,
+h4,
+h5,
+h6 {
   margin: 0;
+  font-weight: 600;
+  line-height: var(--leading-tight);
   text-wrap: balance;
+}
+
+/* Section headings: the condensed voice, set as part of the drawing. */
+h2 {
+  font-size: var(--text-2xl);
+  font-stretch: var(--stretch-display);
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -38,75 +53,133 @@ p {
   text-wrap: pretty;
 }
 
-img {
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+img,
+svg {
   display: block;
   max-width: 100%;
+}
+
+img {
   height: auto;
 }
 
 a {
-  color: var(--color-accent);
-  text-underline-offset: 0.2em;
+  color: var(--color-cobalt);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition:
+    color var(--duration-hover) ease,
+    text-decoration-color var(--duration-hover) ease;
 }
 
-a:hover {
-  color: var(--color-accent-hover);
+/* Taps fire at once: no double-tap-to-zoom wait on links and buttons. */
+a,
+button {
+  touch-action: manipulation;
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-cobalt);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--color-cobalt);
+  color: var(--color-on-ink);
 }
 
 .container {
   width: 100%;
   max-width: var(--content-width);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  /* In landscape on notched phones, keep content clear of the cut-out. */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
 .section {
   padding-block: var(--space-section);
+  border-top: 1px solid var(--color-rule);
 }
 
-.section-title {
-  font-size: var(--text-xl);
-  margin-bottom: var(--space-8);
+.section__heading {
+  margin-bottom: var(--space-10);
 }
 
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   min-height: 2.75rem;
-  padding: var(--space-2) var(--space-6);
+  padding: 0 var(--space-5);
+  border: 0;
   border-radius: var(--radius);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
+  background: var(--color-paper);
+  box-shadow: var(--edge-strong);
+  color: var(--color-ink);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  /* A control's label, not content: long-press must not select it. */
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) ease,
+    box-shadow var(--duration-hover) ease;
 }
 
-.button:hover {
-  border-color: var(--color-text-muted);
-  color: var(--color-text);
+/* Press feedback on every input type, the moment the finger goes down. */
+.button:active {
+  transform: scale(0.97);
 }
 
 .button--primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-paper);
 }
 
-.button--primary:hover {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-  color: var(--color-on-accent);
+.button--icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+/* Hover only where a real pointer can hover: no sticky hover after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--color-cobalt-deep);
+    text-decoration-color: currentColor;
+  }
+
+  .button:hover {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+  }
+
+  .button--primary:hover {
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-cobalt));
+    color: var(--color-paper);
+  }
 }
 
 .sr-only {
@@ -121,14 +194,12 @@ a:hover {
   border: 0;
 }
 
+/* Reduced motion means gentler, not none: movement goes, colour changes stay. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+  .button:active {
+    transform: none;
   }
 }

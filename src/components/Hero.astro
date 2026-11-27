@@ -1,8 +1,8 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
 import { site } from '../site';
+import { cvFor } from '../lib/cv';
 import { useTranslations, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -12,121 +12,168 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Photo: drop src/assets/photo.(jpg|jpeg|png|webp) and it is resized and
-// converted automatically. Until then a monogram is shown.
+// Photo: drop src/assets/photo.(jpg|jpeg|png|webp), ideally a 4:5 portrait.
+// It is resized and converted automatically; without it the column is omitted.
 const photos = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/photo.{jpg,jpeg,png,webp}',
   { eager: true },
 );
 const photo = Object.values(photos)[0]?.default;
 
-// CV: hide the button rather than publish a link to a missing file.
-const cvPath = site.cv[lang];
-const hasCv = existsSync(join(process.cwd(), 'public', cvPath));
-if (!hasCv) {
-  console.warn(`[hero] ${cvPath} not found in public/: the CV button is hidden for "${lang}".`);
-}
+const cv = cvFor(lang);
+const [first, ...rest] = site.name.split(' ');
+const last = rest.pop();
+const middle = rest.join(' ');
 ---
 
-<section class="hero container" aria-labelledby="hero-title">
+<section class:list={['hero container', { 'hero--no-photo': !photo }]} aria-labelledby="hero-title">
   <div class="hero__text">
-    <h1 id="hero-title" class="hero__name">{site.name}</h1>
-    <p class="hero__tagline">{t.hero.tagline}</p>
-    <p class="hero__intro">{t.hero.intro}</p>
-    <div class="hero__actions">
-      {hasCv && (
-        <a class="button button--primary" href={cvPath} download>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" /></svg>
+    <h1 id="hero-title" class="hero__name enter" style="--enter-delay: 0ms; --enter-rise: 14px; --enter-duration: 720ms">
+      <span>{first} {middle}</span>
+      <span>{last}</span>
+    </h1>
+    <p class="hero__statement enter" style="--enter-delay: 120ms; --enter-rise: 10px">{t.hero.statement}</p>
+    <p class="hero__intro enter" style="--enter-delay: 120ms; --enter-rise: 10px">{t.hero.intro}</p>
+
+    <div class="hero__actions enter" style="--enter-delay: 210ms; --enter-rise: 6px; --enter-duration: 560ms">
+      {cv && (
+        <a class="button button--primary" href={cv} download>
+          <Icon name="download" />
           {t.hero.cv}
         </a>
       )}
-      <a class:list={['button', { 'button--primary': !hasCv }]} href="#contact">
-        {t.hero.contact}
+      <a class:list={['button', { 'button--primary': !cv }]} href={`mailto:${site.email}`}>
+        <Icon name="mail" />
+        {t.hero.email}
+      </a>
+      <a class="button button--icon" href={site.links.linkedin} rel="noopener" aria-label="LinkedIn">
+        <Icon name="linkedin" />
+      </a>
+      <a class="button button--icon" href={site.links.github} rel="noopener" aria-label="GitHub">
+        <Icon name="github" />
       </a>
     </div>
   </div>
 
-  <div class="hero__portrait">
-    {photo ? (
+  {photo && (
+    <div class="hero__portrait enter enter--photo" style="--enter-delay: 60ms; --enter-duration: 900ms">
       <Image
         src={photo}
         alt={t.hero.photoAlt}
-        widths={[240, 480]}
-        sizes="240px"
+        widths={[288, 432, 576]}
+        sizes="(max-width: 52rem) 8rem, 18rem"
         loading="eager"
         fetchpriority="high"
         class="hero__photo"
       />
-    ) : (
-      <div class="hero__monogram" aria-hidden="true">GMP</div>
-    )}
-  </div>
+    </div>
+  )}
 </section>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-12);
-    padding-block: clamp(3rem, 2rem + 6vw, 7rem) var(--space-12);
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: end;
+    gap: var(--space-16);
+    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) clamp(3.5rem, 2rem + 6vw, 7rem);
   }
 
+  .hero--no-photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The one typographic gesture on the page: the name set condensed and
+     large, like the title block of a drawing. */
   .hero__name {
-    font-size: var(--text-2xl);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-display);
+    font-stretch: var(--stretch-display);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-8);
+  }
+
+  .hero__statement {
+    font-size: var(--text-xl);
+    line-height: 1.35;
     letter-spacing: -0.01em;
+    max-width: 34ch;
     margin-bottom: var(--space-4);
   }
 
-  .hero__tagline {
-    font-size: var(--text-lg);
-    max-width: var(--prose-width);
-    margin-bottom: var(--space-3);
-  }
-
   .hero__intro {
-    color: var(--color-text-muted);
-    max-width: var(--prose-width);
+    color: var(--color-ink-muted);
+    max-width: 58ch;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-8);
+    margin-top: var(--space-10);
   }
 
-  .hero__portrait {
-    width: clamp(8rem, 6rem + 8vw, 15rem);
-  }
-
-  .hero__photo,
-  .hero__monogram {
+  .hero__photo {
     width: 100%;
-    aspect-ratio: 1;
-    border-radius: 50%;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--radius-lg);
+    background: var(--color-sheet);
+    box-shadow: var(--edge);
   }
 
-  .hero__monogram {
-    display: grid;
-    place-items: center;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 1rem + 2vw, 3rem);
-    letter-spacing: 0.04em;
+  /* First-load entrance, the page's one orchestrated moment: the name leads, the
+     statement follows as one beat, the actions last; the portrait settles alongside.
+     Non-uniform delays, ease-out, seen once per visit. Never blocks a click. */
+  .enter {
+    animation: enter var(--enter-duration, 640ms) var(--ease-out) var(--enter-delay, 0ms) both;
   }
 
-  /* Phones: portrait above the text, both left-aligned. */
-  @media (max-width: 40rem) {
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--enter-rise, 8px));
+    }
+  }
+
+  .enter--photo {
+    animation-name: enter-photo;
+  }
+
+  @keyframes enter-photo {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter,
+    .enter--photo {
+      animation: enter-fade 300ms ease both;
+    }
+    @keyframes enter-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Phones and small tablets: small portrait above the name. */
+  @media (max-width: 52rem) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
+      gap: var(--space-8);
+      align-items: start;
     }
     .hero__portrait {
       order: -1;
-      width: 6.5rem;
+      width: 8rem;
     }
   }
 </style>

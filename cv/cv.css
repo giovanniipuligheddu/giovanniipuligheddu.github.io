@@ -1,0 +1,204 @@
+/*
+ * CV, one A4 page, printed to PDF from cv.en.html / cv.it.html (Chrome: Print → Save as PDF,
+ * margins "Default", background graphics on). Same type as the site: IBM Plex, self-hosted.
+ * One column, real text, standard section names: readable by applicant-tracking systems.
+ */
+/* Static instances of IBM Plex Sans (made from the site's variable font with fontTools):
+   static TrueType fonts embed cleanly in the PDF, where variable fonts become Type 3. */
+@font-face {
+  font-family: 'Plex CV';
+  font-weight: 400;
+  src: url('fonts/IBMPlexSans-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Plex CV';
+  font-weight: 600;
+  src: url('fonts/IBMPlexSans-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Plex CV Condensed';
+  font-weight: 600;
+  src: url('fonts/IBMPlexSans-CondSemiBold.ttf') format('truetype');
+}
+
+@page {
+  size: A4;
+  margin: 13mm 15mm 12mm;
+}
+
+:root {
+  --ink: #121c30;
+  --muted: #475169;
+  --rule: #d5d9e1;
+  --cobalt: #1d4ed8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Plex CV', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.36;
+}
+
+/* On screen, show the page as a sheet. */
+@media screen {
+  body {
+    background: #eceef2;
+    padding: 24px 0;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 13mm 15mm 12mm;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
+  }
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Header ---------- */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  padding-bottom: 3.2mm;
+  border-bottom: 1.4pt solid var(--ink);
+}
+
+h1 {
+  font-family: 'Plex CV Condensed', 'Plex CV', Arial, sans-serif;
+  font-size: 27pt;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.role {
+  margin-top: 1.6mm;
+  font-size: 10.5pt;
+  color: var(--muted);
+}
+
+.contact {
+  text-align: right;
+  font-size: 9pt;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.contact a {
+  color: var(--ink);
+}
+
+/* ---------- Sections ---------- */
+section {
+  margin-top: 4.2mm;
+}
+
+h2 {
+  font-family: 'Plex CV Condensed', 'Plex CV', Arial, sans-serif;
+  font-size: 11pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  padding-bottom: 1mm;
+  margin-bottom: 2mm;
+  border-bottom: 0.6pt solid var(--rule);
+}
+
+.entry + .entry {
+  margin-top: 3mm;
+}
+
+.entry__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6mm;
+}
+
+h3 {
+  font-size: 10.5pt;
+  font-weight: 600;
+}
+
+.date {
+  flex: none;
+  font-size: 9pt;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.org {
+  color: var(--muted);
+}
+
+.context {
+  margin-top: 0.6mm;
+  color: var(--muted);
+}
+
+ul {
+  margin-top: 1.2mm;
+  padding-left: 4mm;
+}
+
+li {
+  padding-left: 0.6mm;
+}
+
+li + li {
+  margin-top: 0.7mm;
+}
+
+li::marker {
+  color: var(--muted);
+}
+
+strong {
+  font-weight: 600;
+}
+
+/* ---------- Skills ---------- */
+.skills {
+  display: grid;
+  grid-template-columns: 30mm 1fr;
+  gap: 1mm 4mm;
+}
+
+.skills dt {
+  font-weight: 600;
+}
+
+.skills dd {
+  margin: 0;
+}

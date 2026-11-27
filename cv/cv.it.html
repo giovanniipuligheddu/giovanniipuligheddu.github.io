@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Giovanni Maria Puligheddu — CV</title>
+    <meta name="author" content="Giovanni Maria Puligheddu" />
+    <link rel="stylesheet" href="cv.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="head">
+        <div>
+          <h1>Giovanni Maria Puligheddu</h1>
+          <p class="role">Studente di Ingegneria Informatica, Student Researcher in IT4LIA</p>
+        </div>
+        <p class="contact">
+          Roma<br />
+          <a href="mailto:giovannimaria.puligheddu@gmail.com">giovannimaria.puligheddu@gmail.com</a><br />
+          <a href="https://giovanniipuligheddu.github.io/it/">giovanniipuligheddu.github.io</a><br />
+          <a href="https://www.linkedin.com/in/giovanni-maria-puligheddu">linkedin.com/in/giovanni-maria-puligheddu</a><br />
+          <a href="https://github.com/giovanniipuligheddu">github.com/giovanniipuligheddu</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>Formazione</h2>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>Laurea triennale in Ingegneria Informatica e Automatica, curriculum Informatica</h3>
+            <span class="date">Set 2024 – 2027 (prevista)</span>
+          </div>
+          <p class="org">Sapienza Università di Roma</p>
+          <ul>
+            <li><strong>Media 27,5/30.</strong> Selezionato per merito per il Percorso di Eccellenza.</li>
+            <li>Corsi rilevanti: Algoritmi e Strutture Dati, Progettazione del Software, Sistemi di Calcolo (sistemi operativi, assembly), Fondamenti di Reti e Comunicazione Internet.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Esperienza</h2>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>Student Researcher</h3>
+            <span class="date">Mar 2026 – oggi</span>
+          </div>
+          <p class="org">IT4LIA AI Factory, Sapienza Università di Roma</p>
+          <p class="context">AI Factory EuroHPC finanziata dall’Unione Europea, costruita attorno al supercomputer Leonardo (CINECA). Supervisore: Prof. Francesco Leotta.</p>
+          <ul>
+            <li>Progetto e sviluppo il <strong>framework di generazione di dati sintetici</strong>: testo, Q&amp;A e dati tabellari con LLM o CTGAN, immagini con FLUX, dietro un’unica API REST in Flask. Rilascio open source previsto a dicembre 2026.</li>
+            <li>L’ho portato da Docker Compose su una GPU AMD, dove ho aggirato un memory leak del driver, a un <strong>cluster Kubernetes (k3s) a tre nodi</strong>: due NVIDIA Jetson AGX Orin e un nodo solo per il quorum, con Ray per i modelli.</li>
+            <li>Ho realizzato la <strong>coda dei job</strong>: uno scheduler con leader eletto su PostgreSQL, capacità per classe ed equità fra utenti; i job LLM sono divisi in unità sui token, così le risposte troncate si ripetono invece di perdersi.</li>
+            <li>Ho reso <strong>ogni servizio ad alta disponibilità</strong>: due repliche ciascuno, PostgreSQL con replica sincrona (CloudNativePG), storage S3 su entrambi i nodi (Garage). Nelle prove di guasto il database ha ripreso a scrivere circa un minuto dopo la perdita di un nodo, senza perdere scritture confermate.</li>
+            <li>Servo <strong>Gemma 4 26B-A4B su vLLM</strong> con Ray Serve, scelto con un benchmark contro Qwen3.6-35B-A3B; prova di carico fino a 128 richieste concorrenti senza errori.</li>
+            <li>Ho scritto il documento di architettura e i test (192 end-to-end, una matrice di 42 casi sulle regole di rete); presento l’avanzamento all’Università di Torino, al CINECA e agli altri partner di IT4LIA.</li>
+          </ul>
+        </div>
+        <div class="entry">
+          <div class="entry__head">
+            <h3>Ripetizioni di matematica e fisica</h3>
+            <span class="date">2022 – oggi</span>
+          </div>
+          <p class="org">Roma</p>
+          <ul>
+            <li>Lezioni individuali in presenza, con esercizi e materiali di studio preparati in LaTeX.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Competenze tecniche</h2>
+        <dl class="skills">
+          <dt>Programmazione</dt>
+          <dd>Python, C, Java, SQL, JavaScript</dd>
+          <dt>AI e ML</dt>
+          <dd>Serving di LLM con vLLM, Ollama e LM Studio; Ray Serve; CTGAN; modelli di diffusione (FLUX); generazione di dati sintetici</dd>
+          <dt>Infrastruttura</dt>
+          <dd>Kubernetes (k3s), Ray, Docker e Docker Compose, CloudNativePG, Linux, NVIDIA Jetson, AMD ROCm, Git</dd>
+          <dt>Backend e web</dt>
+          <dd>Flask, API REST, PostgreSQL, Keycloak, React, Vite</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Lingue</h2>
+        <dl class="skills">
+          <dt>Italiano</dt>
+          <dd>Madrelingua</dd>
+          <dt>Inglese</dt>
+          <dd>C1 (IELTS, 2023); corsi di lingua a Oxford, Regno Unito (2022) e Toronto, Canada (2023)</dd>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-# lucianotto.github.io
+# giovanniipuligheddu.github.io
 
 Personal site of Giovanni Maria Puligheddu, in English (`/`) and Italian (`/it/`).
 Built with [Astro](https://astro.build), deployed to GitHub Pages by GitHub Actions on every push to `main`.
@@ -25,42 +25,54 @@ src/
 │   ├── it.json              same keys — a missing one fails the build
 │   └── utils.ts             languages, typed dictionaries, URL helpers
 ├── content/projects/
-│   ├── en/aifactory.md      one file per project per language
-│   └── it/aifactory.md      (same file name = same project)
-├── content.config.ts        schema of a project (fields, types, URLs)
-├── lib/projects.ts          picks the top 3, checks every language exists
+│   ├── en/it4lia.md         one case study per project per language
+│   └── it/it4lia.md         (same file name = same project)
+├── content.config.ts        schema of a case study (fields, types, URLs)
+├── data/cluster.ts          text and facts of the interactive cluster diagram (en + it)
+├── lib/projects.ts          sorts case studies, checks every language exists
+├── lib/cv.ts                CV for a language, falling back to English
 ├── components/              one component per block of the page
+│   └── ClusterDiagram.astro the interactive diagram: tour, details, fault replay
 ├── layouts/Base.astro       <head>: SEO, hreflang, Open Graph, JSON-LD
 ├── pages/                   index (en), it/index, 404
-├── styles/tokens.css        colours, type, spacing — change the look here
-└── assets/                  photo.(jpg|png|webp) goes here
-public/                      served as-is: CV PDFs, favicon, og-image.png
+├── styles/tokens.css        colours, type, spacing, motion — change the look here
+├── styles/fonts.css         IBM Plex, self-hosted from public/fonts/
+└── assets/                  photo.(jpg|png|webp) goes here, 4:5 portrait
+public/                      served as-is: CV PDFs, fonts, favicon, og-image.png
+cv/                          sources of the CV PDFs (HTML + CSS, printed from Chrome)
 ```
 
 ## Everyday tasks
 
 - **Add or edit a project**: create the same file name in `en/` and `it/` under
-  `src/content/projects/`. `order` sets the position; only the first three are shown.
-  `draft: true` shows it with `npm run dev` but never publishes it.
+  `src/content/projects/`. The frontmatter holds the facts, the Markdown list is
+  "What I built". `order` sets the position; `draft: true` shows it with `npm run dev`
+  but never publishes it.
+- **Update the cluster diagram**: edit `src/data/cluster.ts` (both languages, same
+  shape; `npm run check` fails if they differ). Every fact there comes from the
+  AiFactory repository; keep IP addresses and host names out.
 - **Change text**: edit the two files in `src/i18n/`.
 - **Add the photo**: save it as `src/assets/photo.jpg` (square, at least 480 px). It is
   resized and converted automatically; until then a monogram is shown.
-- **Add the CV**: put `cv-en.pdf` (and optionally `cv-it.pdf`) in `public/`. Paths are
-  set in `src/site.ts`. Without the file the download button is hidden.
+- **Update the CV**: edit `cv/cv.en.html` and `cv/cv.it.html` (styles in `cv/cv.css`,
+  fonts in `cv/fonts/`), open them in Chrome, Print → Save as PDF (A4, default margins,
+  background graphics on), and save over `public/cv-en.pdf` / `public/cv-it.pdf`. One page
+  each. Without the Italian file the Italian page links the English one; without either
+  the download button is hidden.
 - **Turn on analytics**: create a free GoatCounter account and put its code in
   `src/site.ts` → `goatcounter`.
 
 ## First deployment
 
-1. Create an **empty, public** repository named exactly `lucianotto.github.io`.
+1. Create an **empty, public** repository named exactly `giovanniipuligheddu.github.io`.
 2. Push this folder to it:
    ```
-   git remote add origin https://github.com/lucianotto/lucianotto.github.io.git
+   git remote add origin https://github.com/giovanniipuligheddu/giovanniipuligheddu.github.io.git
    git push -u origin main
    ```
 3. On GitHub: **Settings → Pages → Source: GitHub Actions**.
 4. Watch the **Actions** tab; after a couple of minutes the site is at
-   https://lucianotto.github.io.
+   https://giovanniipuligheddu.github.io.
 
 ## Adding a language later
 

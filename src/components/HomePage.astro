@@ -3,9 +3,9 @@
 import Base from '../layouts/Base.astro';
 import Nav from './Nav.astro';
 import Hero from './Hero.astro';
-import Affiliations from './Affiliations.astro';
-import Projects from './Projects.astro';
-import About from './About.astro';
+import Research from './Research.astro';
+import Experience from './Experience.astro';
+import Skills from './Skills.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
 import type { Lang } from '../i18n/utils';
@@ -21,9 +21,9 @@ const { lang } = Astro.props;
   <Nav lang={lang} />
   <main id="main">
     <Hero lang={lang} />
-    <Affiliations lang={lang} />
-    <Projects lang={lang} />
-    <About lang={lang} />
+    <Research lang={lang} />
+    <Experience lang={lang} />
+    <Skills lang={lang} />
     <Contact lang={lang} />
   </main>
   <Footer lang={lang} />
