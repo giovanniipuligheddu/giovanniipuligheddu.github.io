@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Icon from './Icon.astro';
 import ClusterDiagram from './ClusterDiagram.astro';
 import { getProjects } from '../lib/projects';
+import { clusterCopy } from '../data/cluster';
 import { useTranslations, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -23,7 +24,7 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
 
     <div class="cases">
       {projects.map(({ entry, Content }) => {
-        const { title, org, role, period, supervisor, summary, status, diagram, tags, links, draft } =
+        const { title, org, role, period, supervisor, summary, status, diagram, specs, tags, links, draft } =
           entry.data;
         const projectLinks = Object.entries(links ?? {}).filter(
           (e): e is [keyof typeof linkLabels, string] => Boolean(e[1]),
@@ -46,12 +47,6 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
 
             <p class="case__summary">{summary}</p>
 
-            {diagram && (
-              <div class="case__figure">
-                <ClusterDiagram lang={lang} />
-              </div>
-            )}
-
             <div class="case__columns">
               <div class="case__built">
                 <h4 class="case__subhead">{t.research.built}</h4>
@@ -64,13 +59,7 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
                 {tags.length > 0 && (
                   <div>
                     <h4 class="case__subhead">{t.research.stack}</h4>
-                    <ul class="stack" translate="no">
-                      {tags.map((tag) => (
-                        <li>
-                          <code>{tag}</code>
-                        </li>
-                      ))}
-                    </ul>
+                    <p class="case__stack" translate="no">{tags.join(', ')}</p>
                   </div>
                 )}
                 {status && <p class="case__status">{status}</p>}
@@ -86,6 +75,49 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
                 )}
               </aside>
             </div>
+
+            {specs.length > 0 && (
+              <div class="case__specs">
+                <h4 class="case__subhead" id={`specs-${entry.id}`}>{t.research.specs}</h4>
+                <div class="specs__scroll">
+                  <table class="sheet-table specs" aria-labelledby={`specs-${entry.id}`}>
+                    <colgroup>
+                      <col class="specs__col-parameter" />
+                      <col class="specs__col-value" />
+                      <col />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.research.parameter}</th>
+                        <th scope="col">{t.research.value}</th>
+                        <th scope="col">{t.research.conditions}</th>
+                      </tr>
+                    </thead>
+                    {specs.map((group) => (
+                      <tbody>
+                        <tr class="specs__group">
+                          <th colspan="3" scope="colgroup">{group.group}</th>
+                        </tr>
+                        {group.rows.map((row) => (
+                          <tr>
+                            <th scope="row">{row.parameter}</th>
+                            <td class="specs__value">{row.value}</td>
+                            <td class="specs__conditions">{row.conditions}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    ))}
+                  </table>
+                </div>
+                {diagram && <p class="case__limits">{clusterCopy[lang].failure.limits}</p>}
+              </div>
+            )}
+
+            {diagram && (
+              <div class="case__figure">
+                <ClusterDiagram lang={lang} />
+              </div>
+            )}
           </article>
         );
       })}
@@ -105,21 +137,22 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
 
   .case__draft {
     font-size: var(--text-sm);
-    font-style: italic;
-    color: var(--color-ink-muted);
+    color: var(--color-muted);
     margin-bottom: var(--space-2);
   }
 
   .case__title {
     font-size: var(--text-xl);
-    letter-spacing: -0.01em;
-    max-width: 30ch;
+    font-stretch: var(--wdth-heading);
+    font-weight: var(--wght-heading);
+    letter-spacing: var(--track-heading);
+    max-width: 32ch;
   }
 
   .case__meta {
     margin-top: var(--space-3);
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-graphite);
   }
 
   .case__period {
@@ -130,11 +163,7 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
     margin-top: var(--space-6);
     font-size: var(--text-lg);
     line-height: 1.5;
-    max-width: 52ch;
-  }
-
-  .case__figure {
-    margin-top: var(--space-16);
+    max-width: 56ch;
   }
 
   .case__columns {
@@ -146,24 +175,38 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
 
   .case__subhead {
     font-size: var(--text-base);
-    font-weight: 600;
+    font-stretch: var(--wdth-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
     margin-bottom: var(--space-4);
   }
 
+  /* "What I built": a datasheet's feature list, square black bullets. */
   .case__body :global(ul) {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     list-style: none;
     max-width: var(--measure);
   }
 
   .case__body :global(li) {
-    color: var(--color-ink-muted);
+    position: relative;
+    padding-left: var(--space-6);
+    color: var(--color-graphite);
+  }
+
+  .case__body :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.45em;
+    height: 0.45em;
+    background: var(--color-ink);
   }
 
   .case__body :global(strong) {
     color: var(--color-ink);
-    font-weight: 600;
   }
 
   .case__aside {
@@ -172,29 +215,81 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
     gap: var(--space-8);
   }
 
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    list-style: none;
-  }
-
-  .stack code {
-    font-size: var(--text-sm);
-    color: var(--color-ink);
+  .case__stack {
+    color: var(--color-graphite);
   }
 
   .case__status {
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-rule);
+    color: var(--color-graphite);
   }
 
   .case__links {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+  }
+
+  /* ---------- Specifications ---------- */
+  .case__specs {
+    margin-top: var(--space-16);
+  }
+
+  .specs__scroll {
+    overflow-x: auto;
+  }
+
+  .specs {
+    min-width: 34rem;
+  }
+
+  .specs__col-parameter {
+    width: 34%;
+  }
+
+  .specs__col-value {
+    width: 22%;
+  }
+
+  .specs tbody th {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: var(--rule-row);
+    font-size: inherit;
+    font-stretch: inherit;
+    font-weight: var(--wght-text);
+    letter-spacing: normal;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .specs .specs__group th {
+    padding-top: var(--space-6);
+    border-bottom: var(--rule-head);
+    font-size: var(--text-xs);
+    font-stretch: var(--wdth-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
+  }
+
+  .specs__value {
+    font-weight: 700;
+    font-stretch: var(--wdth-label);
+  }
+
+  .specs__conditions {
+    color: var(--color-graphite);
+    font-size: var(--text-sm);
+  }
+
+  .case__limits {
+    margin-top: var(--space-6);
+    max-width: var(--measure);
+    font-size: var(--text-sm);
+    color: var(--color-graphite);
+  }
+
+  .case__figure {
+    margin-top: var(--space-16);
   }
 
   @media (max-width: 52rem) {

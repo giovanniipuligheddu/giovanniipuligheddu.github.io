@@ -24,6 +24,22 @@ const projects = defineCollection({
     status: z.string().optional(),
     // Show the interactive cluster diagram (components/ClusterDiagram.astro).
     diagram: z.boolean().default(false),
+    // Measured figures, shown as a datasheet table. Groups share their test conditions;
+    // only figures that were really measured or counted belong here.
+    specs: z
+      .array(
+        z.object({
+          group: z.string(),
+          rows: z.array(
+            z.object({
+              parameter: z.string(),
+              value: z.string(),
+              conditions: z.string().optional(),
+            }),
+          ),
+        }),
+      )
+      .default([]),
     tags: z.array(z.string()).default([]),
     links: z
       .object({

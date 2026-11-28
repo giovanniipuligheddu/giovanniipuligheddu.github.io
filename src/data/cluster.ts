@@ -112,7 +112,7 @@ export interface Copy {
 const en: Copy = {
   title: 'How the cluster runs a job',
   intro:
-    'Three machines, two copies of every service. Follow a job through the system, open any component, or switch a Jetson off.',
+    'Three machines, two copies of every service. Follow one job from the request to the result, or open any component to see what it does and why.',
   machines: [
     { name: 'Jetson A', sub: 'AGX Orin, 64 GB' },
     { name: 'Jetson B', sub: 'AGX Orin, 64 GB' },
@@ -344,7 +344,7 @@ const en: Copy = {
     outcome:
       'Service back in about a minute and a half. Ray, with its head on Jetson A, kept running GPU work without any intervention.',
     limits:
-      'Limits: storage stays read-only until B returns, and if the Jetson running Gemma fails, the spare needs about 7 minutes to load the model. The test also found slow DNS and stale database connections; the configuration has been fixed since and is due to be measured again.',
+      'What the test also showed: storage stays read-only until Jetson B returns, by design, and name lookups were slow and some database connections went stale. The configuration has been fixed since and is due to be measured again.',
     source: 'Fault test of 6 November 2026. Times in seconds after the cable was unplugged.',
   },
   generators: {
@@ -390,7 +390,7 @@ const en: Copy = {
 const it: Copy = {
   title: 'Come il cluster esegue un job',
   intro:
-    'Tre macchine, due copie di ogni servizio. Segui un job nel sistema, apri un componente o spegni una Jetson.',
+    'Tre macchine, due copie di ogni servizio. Segui un job dalla richiesta al risultato, o apri un componente per vedere cosa fa e perché.',
   machines: [
     { name: 'Jetson A', sub: 'AGX Orin, 64 GB' },
     { name: 'Jetson B', sub: 'AGX Orin, 64 GB' },
@@ -622,7 +622,7 @@ const it: Copy = {
     outcome:
       'Servizio di nuovo disponibile in circa un minuto e mezzo. Ray, con la head sulla Jetson A, ha continuato a eseguire il lavoro sulla GPU senza alcun intervento.',
     limits:
-      'Limiti: lo storage resta in sola lettura finché B non torna, e se cade la Jetson con Gemma la riserva impiega circa 7 minuti a caricare il modello. La prova ha trovato anche un DNS lento e connessioni al database rimaste appese: la configurazione è stata corretta e va rimisurata.',
+      'Cosa ha mostrato anche la prova: lo storage resta in sola lettura finché la Jetson B non torna, per scelta, e la risoluzione dei nomi era lenta e alcune connessioni al database sono rimaste appese. Da allora la configurazione è stata corretta e va misurata di nuovo.',
     source: 'Prova di guasto del 6 novembre 2026. Tempi in secondi dal distacco del cavo.',
   },
   generators: {
