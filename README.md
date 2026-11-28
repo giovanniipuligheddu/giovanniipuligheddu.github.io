@@ -13,7 +13,9 @@ Built with [Astro](https://astro.build), deployed to GitHub Pages by GitHub Acti
 | `npm run build`   | Check and build the site into `dist/`                           |
 | `npm run preview` | Serve the built `dist/` exactly as it will be published         |
 
-Requires Node.js 22.22 or newer (`winget install OpenJS.NodeJS.LTS`).
+Requires Node.js 22.22 or newer; the project pins Node 24 in `.nvmrc`, the same major the
+deploy workflow uses. With [nvm](https://github.com/nvm-sh/nvm): `nvm install` once, then
+`nvm use` in the project folder.
 
 ## Where things live
 
@@ -52,8 +54,8 @@ cv/                          sources of the CV PDFs (HTML + CSS, printed from Ch
   shape; `npm run check` fails if they differ). Every fact there comes from the
   AiFactory repository; keep IP addresses and host names out.
 - **Change text**: edit the two files in `src/i18n/`.
-- **Add the photo**: save it as `src/assets/photo.jpg` (square, at least 480 px). It is
-  resized and converted automatically; until then a monogram is shown.
+- **Change the photo**: replace `src/assets/photo.jpg` (a 4:5 portrait, at least 480 px
+  wide). It is resized and converted automatically; without a photo the hero leaves it out.
 - **Update the CV**: edit `cv/cv.en.html` and `cv/cv.it.html` (styles in `cv/cv.css`,
   fonts in `cv/fonts/`), open them in Chrome, Print → Save as PDF (A4, default margins,
   background graphics on), and save over `public/cv-en.pdf` / `public/cv-it.pdf`. One page

@@ -22,7 +22,7 @@ const projects = defineCollection({
     summary: z.string(),
     // One sentence on where the project stands, e.g. a planned release.
     status: z.string().optional(),
-    // Show the architecture diagram (components/ArchitectureDiagram.astro).
+    // Show the interactive cluster diagram (components/ClusterDiagram.astro).
     diagram: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     links: z

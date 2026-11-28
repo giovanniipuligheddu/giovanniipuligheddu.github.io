@@ -17,3 +17,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# design-taste-frontend checker output
+.taste-skill/
+shots/
