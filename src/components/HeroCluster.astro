@@ -49,7 +49,7 @@ const data = JSON.stringify({
       <p class="hc__title" id="hc-title">{c.hero.title}</p>
       <!-- Caption and replay narration share one cell: swapping them never moves the table. -->
       <div class="hc__lines">
-        <p class="hc__caption">{c.hero.caption}</p>
+        <p class="hc__caption">{c.hero.caption} <span class="hc__action">{c.hero.action}</span></p>
         <p class="hc__event" data-hc-event aria-live="polite"></p>
       </div>
     </div>
@@ -317,7 +317,7 @@ const data = JSON.stringify({
     container-type: inline-size;
     margin: 0;
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     align-content: start;
   }
 
@@ -365,6 +365,11 @@ const data = JSON.stringify({
 
   .hc__caption {
     color: var(--color-graphite);
+  }
+
+  /* The invitation to switch a node off appears only with the switch itself. */
+  .hc:not(.is-enhanced) .hc__action {
+    display: none;
   }
 
   .hc__event {
@@ -453,7 +458,7 @@ const data = JSON.stringify({
   .hc-cell {
     display: flex;
     align-items: center;
-    min-height: 1.625rem;
+    min-height: 1.375rem;
     padding: 0 var(--space-2);
     border: 1.5px solid transparent;
     border-radius: var(--radius);

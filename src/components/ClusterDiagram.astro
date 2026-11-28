@@ -373,10 +373,11 @@ const data = JSON.stringify({
       shownStep = -1;
     }
 
+    // Always the reader's own action (a click, Esc), so the step is announced.
     function backToTour() {
       labels.forEach((l) => l.setAttribute('aria-pressed', 'false'));
       setMode('tour');
-      showStep(step);
+      showStep(step, { user: true });
     }
 
     // ---- Events
@@ -837,12 +838,15 @@ const data = JSON.stringify({
     gap: var(--space-5);
   }
 
+  /* All steps share one cell, only the current one shown: the panel keeps the height of the
+     longest step, so the buttons under it never move while the reader clicks through. */
   .cluster.is-enhanced .step {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
 
   .cluster.is-enhanced .step[data-current] {
-    display: block;
+    visibility: visible;
     animation: panel-in 320ms var(--ease-out);
   }
 

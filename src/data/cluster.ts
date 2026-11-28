@@ -85,6 +85,8 @@ export interface Copy {
   hero: {
     title: string;
     caption: string;
+    /** Second sentence of the caption, shown only when the switch exists (JavaScript on). */
+    action: string;
     play: string;
     pause: string;
     again: string;
@@ -360,8 +362,8 @@ const en: Copy = {
   },
   hero: {
     title: 'The cluster: 10 services on 3 machines',
-    caption:
-      'Every service runs twice, once on each Jetson; the third machine only votes. Switch Jetson B off to replay a real fault test.',
+    caption: 'Every service runs twice, once on each Jetson; the third machine only votes.',
+    action: 'Switch Jetson B off to replay a real fault test.',
     play: 'Play',
     pause: 'Pause',
     again: 'Play again',
@@ -637,8 +639,8 @@ const it: Copy = {
   },
   hero: {
     title: 'Il cluster: 10 servizi su 3 macchine',
-    caption:
-      'Ogni servizio gira due volte, una per Jetson; la terza macchina vota soltanto. Spegni la Jetson B per rivedere una prova di guasto reale.',
+    caption: 'Ogni servizio gira due volte, una per Jetson; la terza macchina vota soltanto.',
+    action: 'Spegni la Jetson B per rivedere una prova di guasto reale.',
     play: 'Riproduci',
     pause: 'Pausa',
     again: 'Riproduci di nuovo',

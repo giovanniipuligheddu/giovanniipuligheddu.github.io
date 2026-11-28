@@ -100,7 +100,7 @@ const middle = rest.join(' ');
     grid-template-columns: 7.5rem minmax(0, 1fr);
     align-items: end;
     gap: var(--space-8);
-    padding-block: var(--space-8) var(--space-6);
+    padding-block: var(--space-6) var(--space-5);
   }
 
   .hero__title-block--no-photo {
@@ -138,7 +138,7 @@ const middle = rest.join(' ');
     grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
     align-items: start;
     gap: var(--space-12) var(--space-16);
-    padding-block: var(--space-8) 0;
+    padding-block: var(--space-6) 0;
   }
 
   .hero__statement {
@@ -188,13 +188,18 @@ const middle = rest.join(' ');
     }
   }
 
+  /* Wide screens: the hero is the whole first screen, so the next chapter's heavy rule never
+     peeks in at the bottom with nothing under it. */
+  @media (min-width: 60.01rem) {
+    .hero {
+      min-height: calc(100svh - var(--nav-height));
+    }
+  }
+
   /* Tablets: the cluster goes under the text, full width. */
   @media (max-width: 60rem) {
     .hero__body {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .hero__figure {
-      max-width: 40rem;
     }
   }
 

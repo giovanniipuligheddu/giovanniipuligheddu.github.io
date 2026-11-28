@@ -19,7 +19,6 @@
   --color-down: #c8102e; /* a machine or service that is offline */
   --color-band: var(--color-signal); /* the hero band */
   --color-band-ink: var(--color-ink);
-  --color-band-text: var(--color-graphite);
 
   /* Type: Archivo, four widths of one family */
   --font-sans: var(--font-archivo), 'Arial', sans-serif;
@@ -41,7 +40,7 @@
   --text-lg: 1.3125rem;
   --text-xl: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);
   --text-2xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-  --text-display: clamp(2.9rem, 1.2rem + 7vw, 6.75rem);
+  --text-display: clamp(2.9rem, 1.2rem + 7vw, 6.25rem);
   --leading: 1.55;
   --leading-tight: 1.05;
   /* Tracking follows size: tight when large, slightly open when small. */
@@ -98,7 +97,6 @@
     --color-down: #ff6b5e;
     --color-band: var(--color-sheet);
     --color-band-ink: var(--color-ink);
-    --color-band-text: var(--color-graphite);
   }
 }
 
