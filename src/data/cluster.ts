@@ -23,6 +23,8 @@ export interface Cell {
 export interface Row {
   id: string;
   name: string;
+  /** Label in the compact hero view. */
+  short: string;
   /** What it does, in two or three sentences. */
   detail: string;
   /** Why it was chosen, only where the repository records a reason. */
@@ -56,10 +58,17 @@ export interface Generator {
   live: boolean;
 }
 
+export interface Machine {
+  name: string;
+  sub: string;
+  /** Shorter name for the compact hero view. */
+  short?: string;
+}
+
 export interface Copy {
   title: string;
   intro: string;
-  machines: [{ name: string; sub: string }, { name: string; sub: string }, { name: string; sub: string }];
+  machines: [Machine, Machine, Machine];
   rows: Row[];
   steps: Step[];
   failure: {
@@ -73,6 +82,16 @@ export interface Copy {
     source: string;
   };
   generators: { title: string; live: string; next: string; items: Generator[] };
+  /** The compact, interactive view in the hero. */
+  hero: {
+    title: string;
+    caption: string;
+    play: string;
+    pause: string;
+    again: string;
+    scrub: string;
+    legend: { lead: string; active: string; idle: string; down: string; ro: string };
+  };
   ui: {
     tour: string;
     replay: string;
@@ -97,12 +116,13 @@ const en: Copy = {
   machines: [
     { name: 'Jetson A', sub: 'AGX Orin, 64 GB' },
     { name: 'Jetson B', sub: 'AGX Orin, 64 GB' },
-    { name: 'Third machine', sub: 'vote only, no workloads' },
+    { name: 'Third machine', sub: 'vote only, no workloads', short: 'Vote node' },
   ],
   rows: [
     {
       id: 'ingress',
       name: 'Shared address',
+      short: 'Address',
       detail:
         'One address on the local network for the whole service. One Jetson announces it; if that Jetson goes down, the other one takes the address over, so users never change URL.',
       cells: [
@@ -114,6 +134,7 @@ const en: Copy = {
     {
       id: 'api',
       name: 'API and web app',
+      short: 'API + web',
       detail:
         'Flask API and React app. They validate the request, check the login token, put the job in the queue and answer at once: they never run a job themselves. They keep no state, so both copies serve traffic.',
       cells: [
@@ -125,6 +146,7 @@ const en: Copy = {
     {
       id: 'keycloak',
       name: 'Login',
+      short: 'Login',
       detail:
         'Keycloak, in two copies that work together and share login sessions through a distributed cache: if one copy dies, users stay logged in through the other.',
       cells: [
@@ -136,6 +158,7 @@ const en: Copy = {
     {
       id: 'scheduler',
       name: 'Queue scheduler',
+      short: 'Scheduler',
       detail:
         'Decides which work starts and when: free slots per class (40 for the language model), at most 2 active jobs per user, fairness between users. Only one copy decides, the one holding a lock in PostgreSQL; the other takes over within seconds.',
       cells: [
@@ -147,6 +170,7 @@ const en: Copy = {
     {
       id: 'worker',
       name: 'Queue workers',
+      short: 'Workers',
       detail:
         'Claim admitted units of work, call the model and save the rows. A database lock ensures two workers never take the same unit; a unit with no heartbeat for 90 seconds goes back to the queue.',
       cells: [
@@ -158,6 +182,7 @@ const en: Copy = {
     {
       id: 'postgres',
       name: 'PostgreSQL',
+      short: 'PostgreSQL',
       detail:
         'Holds users’ jobs, the queue and the generated rows. Managed by CloudNativePG with synchronous replication: a write is confirmed only once the standby has it too, so a failover loses nothing.',
       cells: [
@@ -169,6 +194,7 @@ const en: Copy = {
     {
       id: 'garage',
       name: 'Object storage',
+      short: 'Storage',
       detail:
         'Garage, S3-compatible, with a copy of every object on each Jetson. With one Jetson down it becomes read-only, by design: nothing is written with a single copy.',
       why: 'Chosen over MinIO, which no longer publishes container images, not even for arm64.',
@@ -181,6 +207,7 @@ const en: Copy = {
     {
       id: 'ray',
       name: 'Ray on Kubernetes',
+      short: 'Ray',
       detail:
         'Runs the models. Each Jetson’s GPU belongs to a single pod, the Ray worker, and Ray places the model processes inside it by the memory they declare.',
       why: 'On Kubernetes a GPU cannot be shared between pods, so sharing happens inside Ray.',
@@ -193,6 +220,7 @@ const en: Copy = {
     {
       id: 'llm',
       name: 'Gemma 4 on vLLM',
+      short: 'Gemma 4',
       detail:
         'The language model, Gemma 4 26B-A4B, served by Ray Serve with vLLM, which batches concurrent requests on one GPU. One copy runs; the other Jetson’s GPU worker is the spare.',
       why: 'Picked over Qwen3.6-35B-A3B after a side-by-side test: faster in 8 of 9 tests, and 0 malformed replies against 18.',
@@ -205,6 +233,7 @@ const en: Copy = {
     {
       id: 'etcd',
       name: 'Cluster vote',
+      short: 'Vote',
       detail:
         'Kubernetes keeps its state in etcd, which works only with a majority of votes. With two Jetsons, one failure would leave 1 vote out of 2; a third machine adds the deciding vote, so any one machine can fail.',
       why: 'The third machine runs nothing else: a taint keeps every workload off it.',
@@ -331,6 +360,16 @@ const en: Copy = {
       { name: 'Defect images', engine: 'FLUX Fill + LoRA', live: false },
     ],
   },
+  hero: {
+    title: 'The cluster: 10 services on 3 machines',
+    caption:
+      'Every service runs twice, once on each Jetson; the third machine only votes. Switch Jetson B off to replay a real fault test.',
+    play: 'Play',
+    pause: 'Pause',
+    again: 'Play again',
+    scrub: 'Seconds after the cable was unplugged',
+    legend: { lead: 'in charge', active: 'serving', idle: 'standby', down: 'offline', ro: 'read-only' },
+  },
   ui: {
     tour: 'Follow a job',
     replay: 'Replay',
@@ -355,12 +394,13 @@ const it: Copy = {
   machines: [
     { name: 'Jetson A', sub: 'AGX Orin, 64 GB' },
     { name: 'Jetson B', sub: 'AGX Orin, 64 GB' },
-    { name: 'Terza macchina', sub: 'solo voto, nessun carico' },
+    { name: 'Terza macchina', sub: 'solo voto, nessun carico', short: 'Nodo di voto' },
   ],
   rows: [
     {
       id: 'ingress',
       name: 'Indirizzo condiviso',
+      short: 'Indirizzo',
       detail:
         'Un solo indirizzo nella rete locale per tutto il servizio. Una Jetson lo annuncia; se si spegne, lo prende l’altra, e gli utenti non cambiano mai URL.',
       cells: [
@@ -372,6 +412,7 @@ const it: Copy = {
     {
       id: 'api',
       name: 'API e web app',
+      short: 'API + web',
       detail:
         'API Flask e app React. Validano la richiesta, controllano il token di accesso, mettono il job in coda e rispondono subito: non eseguono mai un job. Non hanno stato, quindi entrambe le copie servono traffico.',
       cells: [
@@ -383,6 +424,7 @@ const it: Copy = {
     {
       id: 'keycloak',
       name: 'Accesso',
+      short: 'Accesso',
       detail:
         'Keycloak, in due copie che lavorano insieme e condividono le sessioni in una cache distribuita: se una copia muore, gli utenti restano collegati tramite l’altra.',
       cells: [
@@ -394,6 +436,7 @@ const it: Copy = {
     {
       id: 'scheduler',
       name: 'Scheduler della coda',
+      short: 'Scheduler',
       detail:
         'Decide quale lavoro parte e quando: posti liberi per classe (40 per il modello linguistico), al massimo 2 job attivi per utente, equità fra utenti. Decide una sola copia, quella che tiene un lock in PostgreSQL; l’altra subentra in pochi secondi.',
       cells: [
@@ -405,6 +448,7 @@ const it: Copy = {
     {
       id: 'worker',
       name: 'Worker della coda',
+      short: 'Worker',
       detail:
         'Prendono le unità di lavoro ammesse, chiamano il modello e salvano le righe. Un lock del database garantisce che due worker non prendano mai la stessa unità; un’unità senza segni di vita da 90 secondi torna in coda.',
       cells: [
@@ -416,6 +460,7 @@ const it: Copy = {
     {
       id: 'postgres',
       name: 'PostgreSQL',
+      short: 'PostgreSQL',
       detail:
         'Contiene i job degli utenti, la coda e le righe generate. Lo gestisce CloudNativePG con replica sincrona: una scrittura è confermata solo quando ce l’ha anche la standby, quindi un failover non perde niente.',
       cells: [
@@ -427,6 +472,7 @@ const it: Copy = {
     {
       id: 'garage',
       name: 'Storage a oggetti',
+      short: 'Storage',
       detail:
         'Garage, compatibile con S3, con una copia di ogni oggetto su ciascuna Jetson. Con una Jetson spenta passa in sola lettura, per scelta: niente viene scritto in una copia sola.',
       why: 'Scelto al posto di MinIO, che non pubblica più immagini dei container, nemmeno per arm64.',
@@ -439,6 +485,7 @@ const it: Copy = {
     {
       id: 'ray',
       name: 'Ray su Kubernetes',
+      short: 'Ray',
       detail:
         'Esegue i modelli. La GPU di ogni Jetson appartiene a un solo pod, il worker Ray, e Ray vi colloca i processi dei modelli in base alla memoria che dichiarano.',
       why: 'Su Kubernetes una GPU non si divide fra più pod, quindi la condivisione avviene dentro Ray.',
@@ -451,6 +498,7 @@ const it: Copy = {
     {
       id: 'llm',
       name: 'Gemma 4 su vLLM',
+      short: 'Gemma 4',
       detail:
         'Il modello linguistico, Gemma 4 26B-A4B, servito da Ray Serve con vLLM, che raggruppa le richieste concorrenti su una sola GPU. Gira una copia; il worker GPU dell’altra Jetson è la riserva.',
       why: 'Scelto al posto di Qwen3.6-35B-A3B dopo un confronto diretto: più veloce in 8 test su 9 e 0 risposte malformate contro 18.',
@@ -463,6 +511,7 @@ const it: Copy = {
     {
       id: 'etcd',
       name: 'Voto del cluster',
+      short: 'Voto',
       detail:
         'Kubernetes tiene il suo stato in etcd, che funziona solo con la maggioranza dei voti. Con due Jetson un guasto lascerebbe 1 voto su 2; una terza macchina aggiunge il voto decisivo, così può cadere una macchina qualsiasi.',
       why: 'La terza macchina non esegue altro: un taint tiene lontano ogni carico di lavoro.',
@@ -589,6 +638,16 @@ const it: Copy = {
       { name: 'Immagini di difetti', engine: 'FLUX Fill + LoRA', live: false },
     ],
   },
+  hero: {
+    title: 'Il cluster: 10 servizi su 3 macchine',
+    caption:
+      'Ogni servizio gira due volte, una per Jetson; la terza macchina vota soltanto. Spegni la Jetson B per rivedere una prova di guasto reale.',
+    play: 'Riproduci',
+    pause: 'Pausa',
+    again: 'Riproduci di nuovo',
+    scrub: 'Secondi dal distacco del cavo',
+    legend: { lead: 'al comando', active: 'in servizio', idle: 'di riserva', down: 'spenta', ro: 'sola lettura' },
+  },
   ui: {
     tour: 'Segui un job',
     replay: 'Riguarda',
@@ -607,3 +666,10 @@ const it: Copy = {
 };
 
 export const clusterCopy: Record<Lang, Copy> = { en, it };
+
+/**
+ * Order in which the hero's boot sequence lights the rows: each service after the ones it
+ * depends on (the vote first, the API last). A dependency order, not a measured start-up
+ * timeline, so the boot shows no times.
+ */
+export const bootOrder = ['etcd', 'ingress', 'postgres', 'garage', 'keycloak', 'ray', 'llm', 'scheduler', 'worker', 'api'] as const;
