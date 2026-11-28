@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../site';
 import { langs, defaultLang, absoluteHomeUrl, useTranslations, type Lang } from '../i18n/utils';
@@ -47,8 +48,11 @@ const person = {
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)" />
-    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#1f1e1c" media="(prefers-color-scheme: dark)" />
+    <Font cssVariable="--font-archivo" preload />
+    <!-- Set before first paint: styles that only make sense once the scripts run
+         (e.g. the cluster's boot sequence) key off this, never hiding content without JS. -->
+    <script is:inline>document.documentElement.dataset.js = '';</script>
 
     {noindex ? (
       <meta name="robots" content="noindex" />
