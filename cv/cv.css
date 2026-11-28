@@ -104,9 +104,8 @@ h1 {
   font-family: 'Archivo CV Condensed', 'Archivo CV', Arial, sans-serif;
   font-size: 30pt;
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.95;
   letter-spacing: -0.005em;
-  text-transform: uppercase;
 }
 
 .role {

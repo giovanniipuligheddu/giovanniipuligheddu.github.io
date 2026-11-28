@@ -214,7 +214,11 @@ const data = JSON.stringify({
     q('[data-stepnav]').hidden = false;
     q('[data-hint]').hidden = false;
     setModePanels('tour');
-    steps[0]?.setAttribute('data-current', ''); // the first step reads before the tour starts
+    // The first step reads before the tour starts; the others are inert until their turn.
+    steps.forEach((li, n) => {
+      li.toggleAttribute('data-current', n === 0);
+      li.inert = n !== 0;
+    });
 
     function light(rows: string[]) {
       const set = new Set(rows);
@@ -311,7 +315,10 @@ const data = JSON.stringify({
       const s = data.steps[step];
       live.setAttribute('aria-live', user ? 'polite' : 'off');
       root.classList.add('is-touring');
-      steps.forEach((li, n) => li.toggleAttribute('data-current', n === step));
+      steps.forEach((li, n) => {
+        li.toggleAttribute('data-current', n === step);
+        li.inert = n !== step;
+      });
       stepCount.textContent = fmt(data.ui.stepOf, { n: step + 1, total: data.steps.length });
       stepFill.style.transform = `scaleX(${(step + 1) / data.steps.length})`;
       light(s.rows);
@@ -839,14 +846,18 @@ const data = JSON.stringify({
   }
 
   /* All steps share one cell, only the current one shown: the panel keeps the height of the
-     longest step, so the buttons under it never move while the reader clicks through. */
+     longest step, so the buttons under it never move while the reader clicks through. The
+     others are transparent and inert (out of reach for pointer, keyboard and screen readers),
+     not visibility: hidden, so their headings keep a name for checkers that read innerText. */
   .cluster.is-enhanced .step {
     grid-area: 1 / 1;
-    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .cluster.is-enhanced .step[data-current] {
-    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
     animation: panel-in 320ms var(--ease-out);
   }
 
