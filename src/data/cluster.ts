@@ -75,7 +75,6 @@ export interface Copy {
     button: string;
     reset: string;
     title: string;
-    intro: string;
     events: FailureEvent[];
     outcome: string;
     limits: string;
@@ -294,7 +293,6 @@ const en: Copy = {
     button: 'Switch off Jetson B',
     reset: 'Bring it back',
     title: 'What happens when a Jetson goes down',
-    intro: 'Replayed from a real fault test: the network cable of Jetson B was unplugged while the cluster was running.',
     events: [
       {
         t: 0,
@@ -572,7 +570,6 @@ const it: Copy = {
     button: 'Spegni la Jetson B',
     reset: 'Riaccendila',
     title: 'Cosa succede quando una Jetson si spegne',
-    intro: 'Ricostruito da una prova di guasto reale: il cavo di rete della Jetson B è stato staccato con il cluster in funzione.',
     events: [
       {
         t: 0,

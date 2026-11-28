@@ -6,6 +6,13 @@
   box-sizing: border-box;
 }
 
+/* On phones the sticky bar has two rows (sections under the brand). */
+@media (max-width: 44rem) {
+  :root {
+    --nav-height: 5.75rem;
+  }
+}
+
 html {
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;

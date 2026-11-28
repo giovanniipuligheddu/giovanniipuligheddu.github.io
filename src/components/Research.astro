@@ -100,7 +100,10 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
                         </tr>
                         {group.rows.map((row) => (
                           <tr>
-                            <th scope="row">{row.parameter}</th>
+                            <th scope="row">
+                              {row.parameter}
+                              {row.conditions && <span class="specs__conditions-inline">{row.conditions}</span>}
+                            </th>
                             <td class="specs__value">{row.value}</td>
                             <td class="specs__conditions">{row.conditions}</td>
                           </tr>
@@ -128,6 +131,7 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
 <style>
   .cases {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-section);
   }
 
@@ -276,9 +280,39 @@ const linkLabels = { code: t.research.code, demo: t.research.demo, paper: t.rese
     font-stretch: var(--wdth-label);
   }
 
-  .specs__conditions {
+  .specs__conditions,
+  .specs__conditions-inline {
     color: var(--color-graphite);
     font-size: var(--text-sm);
+  }
+
+  /* Phones: the conditions move under their parameter (one copy rendered at each width). */
+  .specs__conditions-inline {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .specs {
+      min-width: 0;
+    }
+    .specs__col-parameter {
+      width: 62%;
+    }
+    .specs__col-value {
+      width: 38%;
+    }
+    .specs thead th:nth-child(3),
+    .specs__conditions {
+      display: none;
+    }
+    .specs .specs__group th {
+      white-space: normal;
+    }
+    .specs__conditions-inline {
+      display: block;
+      margin-top: var(--space-1);
+      font-size: var(--text-xs);
+    }
   }
 
   .case__limits {

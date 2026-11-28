@@ -14,7 +14,7 @@ const t = useTranslations(Astro.props.lang);
   <div class="container contact">
     <h2 id="contact-title" class="section__heading">{t.contact.title}</h2>
     <p class="contact__text">{t.contact.text}</p>
-    <p>
+    <p class="contact__email-line">
       <a class="contact__email" href={`mailto:${site.email}`}>{site.email}</a>
     </p>
     <ul class="contact__links">
@@ -35,24 +35,26 @@ const t = useTranslations(Astro.props.lang);
 </section>
 
 <style>
-  .contact .section__heading {
-    margin-bottom: var(--space-6);
-  }
-
   .contact__text {
     max-width: 46ch;
-    color: var(--color-ink-muted);
+    color: var(--color-graphite);
     font-size: var(--text-lg);
     line-height: 1.5;
   }
 
-  .contact__email {
-    display: inline-block;
+  .contact__email-line {
     margin-top: var(--space-8);
-    font-size: var(--text-xl);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
+  }
+
+  /* The address set large and condensed on its yellow rule: the page's last word. */
+  .contact__email {
+    font-size: var(--text-2xl);
+    font-stretch: var(--wdth-heading);
+    font-weight: var(--wght-heading);
+    letter-spacing: var(--track-heading);
+    line-height: 1.2;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.14em;
     overflow-wrap: anywhere;
   }
 

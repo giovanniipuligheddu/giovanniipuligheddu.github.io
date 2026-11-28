@@ -23,23 +23,34 @@ const t = useTranslations(Astro.props.lang);
 </section>
 
 <style>
+  /* Two columns, a rule under each row: the datasheet's own ordering-information table. */
   .skills {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-8) var(--space-12);
+    border-top: var(--rule-head);
   }
 
   .skills__row {
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-rule);
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-8);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule-row);
   }
 
   .skills__name {
-    font-weight: 600;
-    margin-bottom: var(--space-2);
+    font-stretch: var(--wdth-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
   }
 
   .skills__items {
-    color: var(--color-ink-muted);
+    max-width: var(--measure);
+    color: var(--color-graphite);
+  }
+
+  @media (max-width: 40rem) {
+    .skills__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
   }
 </style>

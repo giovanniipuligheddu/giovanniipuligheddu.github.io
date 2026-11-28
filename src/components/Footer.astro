@@ -11,18 +11,20 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="container footer__inner">
-    <p>© {year} {site.name}</p>
-    <p>
-      {t.footer.built} <a href={site.links.source} rel="noopener">{t.footer.source}</a>
-    </p>
+  <div class="container">
+    <div class="footer__inner">
+      <p>© {year} {site.name}</p>
+      <p>
+        <a href={site.links.source} rel="noopener">{t.footer.source}</a>
+      </p>
+    </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--color-rule);
-    color: var(--color-ink-subtle);
+    margin-top: var(--space-section);
+    color: var(--color-graphite);
     font-size: var(--text-sm);
   }
 
@@ -31,7 +33,8 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-2) var(--space-6);
-    padding-block: var(--space-8) max(var(--space-8), env(safe-area-inset-bottom, 0px));
+    padding-block: var(--space-4) max(var(--space-8), env(safe-area-inset-bottom, 0px));
+    border-top: var(--rule-heavy);
   }
 
   .footer a {

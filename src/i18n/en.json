@@ -38,6 +38,10 @@
     "title": "Experience",
     "educationTitle": "Education",
     "coursework": "Relevant coursework",
+    "period": "Period",
+    "role": "Role",
+    "programme": "Programme",
+    "detail": "Detail",
     "jobs": [
       {
         "period": "Mar 2026 – present",
@@ -125,15 +129,12 @@
   },
   "contact": {
     "title": "Contact",
-    "text": "I’m open to research collaborations and graduate study opportunities. Email is the fastest way to reach me.",
-    "email": "Write to me"
+    "text": "I’m open to research collaborations and graduate study opportunities. Email is the fastest way to reach me."
   },
   "footer": {
-    "built": "Built with Astro.",
     "source": "Source on GitHub"
   },
   "notFound": {
-    "title": "Page not found",
     "text": "This page doesn’t exist. You can go back to the home page.",
     "home": "Back to home"
   }

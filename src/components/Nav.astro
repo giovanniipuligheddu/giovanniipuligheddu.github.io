@@ -16,12 +16,13 @@ const links = [
 ];
 ---
 
-<header class="nav">
+<header class="nav" data-nav>
   <div class="container nav__inner">
     <a class="nav__brand" href={homeUrl(lang)}>{site.name}</a>
 
+    <!-- One set of links: beside the brand on wide screens, a second row on phones. -->
     <nav class="nav__links" aria-label={t.nav.main}>
-      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      {links.map((link) => <a href={link.href} data-spy-link={link.href.slice(1)}>{link.label}</a>)}
     </nav>
 
     <ul class="nav__langs" aria-label={t.nav.language}>
@@ -42,85 +43,188 @@ const links = [
   </div>
 </header>
 
+<script>
+  // Mark the section being read. A band across the middle of the screen decides which one;
+  // above the first section (the hero) nothing is marked.
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-spy-link]'));
+  const byId = new Map(links.map((a) => [a.dataset.spyLink!, a]));
+  const targets = [document.querySelector('.hero'), ...links.map((a) => document.getElementById(a.dataset.spyLink!))].filter(
+    (el): el is HTMLElement => Boolean(el),
+  );
+  const row = nav?.querySelector<HTMLElement>('.nav__links');
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        const current = byId.get(entry.target.id);
+        if (!current) continue;
+        current.setAttribute('aria-current', 'true');
+        // On phones the row can scroll sideways: keep the marked link in view, horizontally only.
+        if (row && row.scrollWidth > row.clientWidth) {
+          row.scrollTo({ left: current.offsetLeft - row.clientWidth / 2 + current.offsetWidth / 2, behavior: 'smooth' });
+        }
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  targets.forEach((el) => io.observe(el));
+</script>
+
 <style>
   .nav {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: color-mix(in srgb, var(--color-paper) 86%, transparent);
-    backdrop-filter: saturate(180%) blur(10px);
-    -webkit-backdrop-filter: saturate(180%) blur(10px);
-    border-bottom: 1px solid var(--color-rule);
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+
+  /* No fixed divider: an edge appears only once content scrolls under the bar. */
+  @supports (animation-timeline: scroll()) {
+    .nav {
+      animation: nav-edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 3rem;
+    }
+    @keyframes nav-edge {
+      from {
+        box-shadow: 0 1px 0 transparent;
+      }
+      to {
+        box-shadow:
+          0 1px 0 var(--color-rule),
+          0 8px 18px -14px rgb(0 0 0 / 0.45);
+      }
+    }
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    .nav {
+      border-bottom: var(--rule-row);
+    }
+  }
+
+  /* Asked for less transparency: a solid bar. */
+  @media (prefers-reduced-transparency: reduce) {
+    .nav {
+      background: var(--color-paper);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 
   .nav__inner {
     display: flex;
     align-items: center;
     gap: var(--space-8);
-    min-height: 3.5rem;
+    min-height: var(--nav-height);
   }
 
   .nav__brand {
     font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink);
+    font-stretch: var(--wdth-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
     text-decoration: none;
     white-space: nowrap;
   }
 
   .nav__links {
     display: flex;
-    gap: var(--space-6);
+    gap: var(--space-1);
     margin-left: auto;
   }
 
   .nav__links a {
-    color: var(--color-ink-muted);
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-3);
     font-size: var(--text-sm);
+    font-stretch: var(--wdth-label);
+    font-weight: var(--wght-label);
+    letter-spacing: var(--track-label);
+    text-decoration: none;
+    white-space: nowrap;
   }
 
+  /* The section being read: a yellow bar under its name. */
+  .nav__links a[aria-current='true'] {
+    box-shadow: inset 0 -3px 0 var(--color-signal);
+  }
+
+  /* Language: a two-position switch in an ink frame; the current one filled. */
   .nav__langs {
     display: flex;
-    gap: 2px;
     list-style: none;
-    padding: 2px;
-    box-shadow: var(--edge);
+    border: var(--frame);
     border-radius: var(--radius);
   }
 
   .nav__langs a {
     display: inline-grid;
     place-items: center;
-    min-width: 2rem;
-    min-height: 1.75rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-ink-subtle);
+    min-width: var(--tap);
+    min-height: calc(var(--tap) - 3px);
+    font-size: var(--text-xs);
+    font-stretch: var(--wdth-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
     text-decoration: none;
+    border-radius: 0;
   }
 
   .nav__langs a[aria-current='page'] {
-    color: var(--color-ink);
-    background: var(--color-sheet);
-    box-shadow: var(--edge);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .nav__links a:hover,
-    .nav__langs a:hover {
+    .nav__links a:hover {
+      background: var(--color-sheet);
       color: var(--color-ink);
+    }
+    .nav__langs a:hover:not([aria-current]) {
+      background: var(--color-signal);
+      color: var(--color-on-signal);
+    }
+    .nav__langs a[aria-current='page']:hover {
+      background: var(--color-ink);
+      color: var(--color-paper);
     }
   }
 
-  /* On phones the page is one scroll: keep brand and language only. */
+  /* Phones: brand and language on the first row, the sections on a second row. */
   @media (max-width: 44rem) {
-    .nav__links {
-      display: none;
+    .nav__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 var(--space-4);
+      min-height: 0;
+      padding-top: var(--space-1);
+    }
+    .nav__brand {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .nav__langs {
-      margin-left: auto;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .nav__links {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-left: calc(-1 * var(--space-3));
+      margin-right: calc(-1 * var(--gutter));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav__links::-webkit-scrollbar {
+      display: none;
     }
   }
 </style>

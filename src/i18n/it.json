@@ -38,6 +38,10 @@
     "title": "Esperienza",
     "educationTitle": "Formazione",
     "coursework": "Corsi rilevanti",
+    "period": "Periodo",
+    "role": "Ruolo",
+    "programme": "Corso",
+    "detail": "Dettagli",
     "jobs": [
       {
         "period": "Mar 2026 – oggi",
@@ -125,15 +129,12 @@
   },
   "contact": {
     "title": "Contatti",
-    "text": "Sono aperto a collaborazioni di ricerca e opportunità per la laurea magistrale. L’email è il modo più rapido per raggiungermi.",
-    "email": "Scrivimi"
+    "text": "Sono aperto a collaborazioni di ricerca e opportunità per la laurea magistrale. L’email è il modo più rapido per raggiungermi."
   },
   "footer": {
-    "built": "Realizzato con Astro.",
     "source": "Codice su GitHub"
   },
   "notFound": {
-    "title": "Pagina non trovata",
     "text": "Questa pagina non esiste. Puoi tornare alla home.",
     "home": "Torna alla home"
   }
