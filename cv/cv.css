@@ -1,26 +1,27 @@
 /*
  * CV, one A4 page, printed to PDF from cv.en.html / cv.it.html (Chrome: Print → Save as PDF,
- * margins "Default", background graphics on). Same type as the site: IBM Plex, self-hosted.
- * One column, real text, standard section names: readable by applicant-tracking systems.
+ * margins "Default", background graphics on; or headless, see README). Same type as the site:
+ * Archivo, self-hosted. One column, real text, standard section names: readable by
+ * applicant-tracking systems.
  */
-/* Static instances of IBM Plex Sans (made from the site's variable font with fontTools):
+/* Static instances of Archivo (made from the site's variable font with fontTools):
    static TrueType fonts embed cleanly in the PDF, where variable fonts become Type 3. */
 @font-face {
-  font-family: 'Plex CV';
+  font-family: 'Archivo CV';
   font-weight: 400;
-  src: url('fonts/IBMPlexSans-Regular.ttf') format('truetype');
+  src: url('fonts/Archivo-Regular.ttf') format('truetype');
 }
 
 @font-face {
-  font-family: 'Plex CV';
+  font-family: 'Archivo CV';
   font-weight: 600;
-  src: url('fonts/IBMPlexSans-SemiBold.ttf') format('truetype');
+  src: url('fonts/Archivo-SemiBold.ttf') format('truetype');
 }
 
 @font-face {
-  font-family: 'Plex CV Condensed';
-  font-weight: 600;
-  src: url('fonts/IBMPlexSans-CondSemiBold.ttf') format('truetype');
+  font-family: 'Archivo CV Condensed';
+  font-weight: 800;
+  src: url('fonts/Archivo-CondensedExtraBold.ttf') format('truetype');
 }
 
 @page {
@@ -29,10 +30,10 @@
 }
 
 :root {
-  --ink: #121c30;
-  --muted: #475169;
-  --rule: #d5d9e1;
-  --cobalt: #1d4ed8;
+  --ink: #000000;
+  --muted: #3a3f47;
+  --rule: #d9dce1;
+  --signal: #ffc400;
 }
 
 * {
@@ -47,7 +48,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  font-family: 'Plex CV', Arial, sans-serif;
+  font-family: 'Archivo CV', Arial, sans-serif;
   font-size: 10pt;
   line-height: 1.36;
 }
@@ -81,22 +82,30 @@ a {
   text-decoration: none;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header: a yellow bar over the name, like the site's title block ---------- */
+.page::before {
+  content: '';
+  display: block;
+  height: 2.4mm;
+  margin-bottom: 3.2mm;
+  background: var(--signal);
+}
+
 .head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 8mm;
   padding-bottom: 3.2mm;
-  border-bottom: 1.4pt solid var(--ink);
+  border-bottom: 0;
 }
 
 h1 {
-  font-family: 'Plex CV Condensed', 'Plex CV', Arial, sans-serif;
-  font-size: 27pt;
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  font-family: 'Archivo CV Condensed', 'Archivo CV', Arial, sans-serif;
+  font-size: 30pt;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
 }
 
@@ -123,16 +132,15 @@ section {
   margin-top: 4.2mm;
 }
 
+/* Section headings: condensed, sentence case, under a heavy rule, as on the site. */
 h2 {
-  font-family: 'Plex CV Condensed', 'Plex CV', Arial, sans-serif;
-  font-size: 11pt;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--cobalt);
-  padding-bottom: 1mm;
+  font-family: 'Archivo CV Condensed', 'Archivo CV', Arial, sans-serif;
+  font-size: 12.5pt;
+  font-weight: 800;
+  color: var(--ink);
+  padding-top: 1mm;
   margin-bottom: 2mm;
-  border-bottom: 0.6pt solid var(--rule);
+  border-top: 1.4pt solid var(--ink);
 }
 
 .entry + .entry {

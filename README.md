@@ -27,40 +27,59 @@ src/
 │   ├── it.json              same keys — a missing one fails the build
 │   └── utils.ts             languages, typed dictionaries, URL helpers
 ├── content/projects/
-│   ├── en/it4lia.md         one case study per project per language
-│   └── it/it4lia.md         (same file name = same project)
+│   ├── en/it4lia.md         one case study per project per language: facts and the
+│   └── it/it4lia.md         measurements table in the frontmatter (same file name = same project)
 ├── content.config.ts        schema of a case study (fields, types, URLs)
-├── data/cluster.ts          text and facts of the interactive cluster diagram (en + it)
+├── data/cluster.ts          text and facts of both cluster views (en + it), boot order
 ├── lib/projects.ts          sorts case studies, checks every language exists
 ├── lib/cv.ts                CV for a language, falling back to English
+├── lib/cluster-client.ts    browser helpers shared by the two cluster views; registers GSAP
 ├── components/              one component per block of the page
-│   └── ClusterDiagram.astro the interactive diagram: tour, details, fault replay
-├── layouts/Base.astro       <head>: SEO, hreflang, Open Graph, JSON-LD
+│   ├── HeroCluster.astro    the compact cluster in the hero: boot, fault replay with scrubber
+│   └── ClusterDiagram.astro the full diagram in Research: job tour along its route, details
+├── layouts/Base.astro       <head>: SEO, hreflang, Open Graph, JSON-LD, fonts
 ├── pages/                   index (en), it/index, 404
 ├── styles/tokens.css        colours, type, spacing, motion — change the look here
-├── styles/fonts.css         IBM Plex, self-hosted from public/fonts/
-└── assets/                  photo.(jpg|png|webp) goes here, 4:5 portrait
-public/                      served as-is: CV PDFs, fonts, favicon, og-image.png
-cv/                          sources of the CV PDFs (HTML + CSS, printed from Chrome)
+└── assets/
+    ├── photo.jpg            the portrait, 4:5
+    └── fonts/               Archivo (variable: weight 100–900, width 62–125%), OFL
+public/                      served as-is: CV PDFs, favicon, og-image.png
+cv/                          sources of the CV PDFs (HTML + CSS + static Archivo fonts)
+og/og.html                   source of public/og-image.png
 ```
+
+The look is a hardware datasheet: white paper, black type, one signal yellow used only as
+a solid ground (never as text), heavy rules over section headings, thin rules only between
+table rows. Archivo is the only family; its width axis gives the condensed headings. Fonts
+are declared in `astro.config.mjs` (`fonts`), which also writes the preload and a
+metric-matched fallback.
 
 ## Everyday tasks
 
 - **Add or edit a project**: create the same file name in `en/` and `it/` under
-  `src/content/projects/`. The frontmatter holds the facts, the Markdown list is
-  "What I built". `order` sets the position; `draft: true` shows it with `npm run dev`
-  but never publishes it.
-- **Update the cluster diagram**: edit `src/data/cluster.ts` (both languages, same
-  shape; `npm run check` fails if they differ). Every fact there comes from the
-  AiFactory repository; keep IP addresses and host names out.
+  `src/content/projects/`. The frontmatter holds the facts and `specs` (only figures that
+  were measured or counted), the Markdown list is "What I built". `order` sets the
+  position; `draft: true` shows it with `npm run dev` but never publishes it.
+- **Update the cluster**: edit `src/data/cluster.ts` (both languages, same shape;
+  `npm run check` fails if they differ). Every fact there comes from the AiFactory
+  repository; keep IP addresses and host names out. `bootOrder` is the order of the hero's
+  boot sequence: a dependency order, not a measured timeline.
 - **Change text**: edit the two files in `src/i18n/`.
 - **Change the photo**: replace `src/assets/photo.jpg` (a 4:5 portrait, at least 480 px
   wide). It is resized and converted automatically; without a photo the hero leaves it out.
 - **Update the CV**: edit `cv/cv.en.html` and `cv/cv.it.html` (styles in `cv/cv.css`,
-  fonts in `cv/fonts/`), open them in Chrome, Print → Save as PDF (A4, default margins,
-  background graphics on), and save over `public/cv-en.pdf` / `public/cv-it.pdf`. One page
-  each. Without the Italian file the Italian page links the English one; without either
-  the download button is hidden.
+  fonts in `cv/fonts/`), then print them to `public/cv-en.pdf` / `public/cv-it.pdf`, one
+  page each. Either Chrome → Print → Save as PDF (A4, default margins, background graphics
+  on), or headless:
+  ```
+  google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=public/cv-en.pdf "file://$PWD/cv/cv.en.html"
+  ```
+  Without the Italian file the Italian page links the English one; without either the
+  download button is hidden.
+- **Update the link preview**: edit `og/og.html`, then
+  ```
+  google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/og-image.png "file://$PWD/og/og.html"
+  ```
 - **Turn on analytics**: create a free GoatCounter account and put its code in
   `src/site.ts` → `goatcounter`.
 

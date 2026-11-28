@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <style>
-    rect { fill: #121c30; }
-    path { stroke: #ffffff; }
-    @media (prefers-color-scheme: dark) { rect { fill: #e4e8f1; } path { stroke: #0d1424; } }
-  </style>
-  <rect width="64" height="64" rx="12" />
+  <!-- The site's title block in miniature: signal yellow, black strokes, square corners. -->
+  <rect width="64" height="64" rx="4" fill="#ffc400" />
   <!-- G and P drawn as strokes: no font needed in the icon -->
-  <path d="M30 20h-8a6 6 0 0 0-6 6v12a6 6 0 0 0 6 6h8V33h-6M37 44V20h7a6 6 0 0 1 0 12h-7" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 20h-8a6 6 0 0 0-6 6v12a6 6 0 0 0 6 6h8V33h-6M37 44V20h7a6 6 0 0 1 0 12h-7" fill="none" stroke="#000" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" />
 </svg>

@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+  Source of public/og-image.png, the preview shown when the site's link is shared.
+  Render at 1200×630 (see README → "Update the link preview"). Same type, colours and
+  title block as the site's hero; the matrix on the right is the steady state of the
+  cluster in the hero (yellow: in charge, outline: serving, dashed: standby).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og-image</title>
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('../src/assets/fonts/archivo-latin-wdth-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: #fff;
+        color: #000;
+        font-family: 'Archivo', Arial, sans-serif;
+        display: grid;
+        grid-template-rows: 352px 1fr;
+      }
+      .band {
+        background: #ffc400;
+        display: grid;
+        grid-template-columns: 176px 1fr;
+        align-items: end;
+        gap: 40px;
+        padding: 0 72px 40px;
+      }
+      .band img {
+        width: 176px;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        object-position: 50% 25%;
+        border: 2px solid #000;
+      }
+      h1 {
+        font-size: 124px;
+        font-stretch: 62%;
+        font-weight: 850;
+        line-height: 0.88;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        margin-bottom: -8px;
+      }
+      .body {
+        display: grid;
+        grid-template-columns: 1fr 250px;
+        gap: 56px;
+        align-items: center;
+        padding: 0 72px;
+      }
+      .statement {
+        font-size: 31px;
+        font-stretch: 92%;
+        font-weight: 500;
+        line-height: 1.28;
+      }
+      .url {
+        margin-top: 18px;
+        font-size: 22px;
+        font-stretch: 88%;
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-color: #ffc400;
+        text-decoration-thickness: 5px;
+        text-underline-offset: 6px;
+        text-decoration-skip-ink: none;
+      }
+      .matrix {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr) 0.7fr;
+        gap: 4px;
+      }
+      .matrix i {
+        display: block;
+        height: 15px;
+        border: 2px solid #000;
+        border-radius: 2px;
+      }
+      .matrix i.lead { background: #ffc400; }
+      .matrix i.idle { border-style: dashed; border-color: #5b616b; }
+      .matrix i.none { visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <div class="band">
+      <img src="../src/assets/photo.jpg" alt="" />
+      <h1>Giovanni Maria<br />Puligheddu</h1>
+    </div>
+    <div class="body">
+      <div>
+        <p class="statement">I build a framework that generates synthetic datasets for AI research, and the cluster that brings it back in about a minute and a half when a machine fails.</p>
+        <p class="url">giovanniipuligheddu.github.io</p>
+      </div>
+      <!-- Rows in the hero's order: address, API, login, scheduler, workers, PostgreSQL,
+           storage, Ray, Gemma, vote. Columns: Jetson A, Jetson B, vote node. -->
+      <div class="matrix" aria-hidden="true">
+        <i class="lead"></i><i class="idle"></i><i class="none"></i>
+        <i></i><i></i><i class="none"></i>
+        <i></i><i></i><i class="none"></i>
+        <i class="idle"></i><i class="lead"></i><i class="none"></i>
+        <i></i><i></i><i class="none"></i>
+        <i class="idle"></i><i class="lead"></i><i class="none"></i>
+        <i></i><i></i><i class="none"></i>
+        <i></i><i></i><i class="none"></i>
+        <i class="lead"></i><i class="idle"></i><i class="none"></i>
+        <i></i><i></i><i></i>
+      </div>
+    </div>
+  </body>
+</html>
