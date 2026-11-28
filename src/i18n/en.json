@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Giovanni Maria Puligheddu — Computer Engineering, Sapienza",
-    "description": "Computer engineering student at Sapienza University of Rome and student researcher on the IT4LIA AI Factory, building synthetic data generation systems and the distributed infrastructure that runs them.",
+    "description": "Computer engineering student at Sapienza University of Rome and student researcher on the IT4LIA AI Factory. I build a framework that generates synthetic datasets for AI research, and the Kubernetes cluster it runs on.",
     "ogLocale": "en_US"
   },
   "nav": {
@@ -14,7 +14,7 @@
     "language": "Language"
   },
   "hero": {
-    "statement": "I build systems for generative AI: synthetic data pipelines, and the distributed infrastructure that runs them.",
+    "statement": "I build a framework that generates synthetic datasets for AI research, and the cluster that brings it back in about a minute and a half when a machine fails.",
     "intro": "Final-year B.Sc. student in Computer Engineering at Sapienza University of Rome, and student researcher on IT4LIA, the EuroHPC AI Factory built around the Leonardo supercomputer.",
     "cv": "Download CV",
     "email": "Email me",
@@ -25,7 +25,7 @@
     "supervisedBy": "Supervised by",
     "built": "What I built",
     "stack": "Built with",
-    "specs": "Measured",
+    "specs": "Measurements",
     "parameter": "Parameter",
     "value": "Value",
     "conditions": "Conditions",
@@ -47,7 +47,7 @@
         "period": "Mar 2026 – present",
         "title": "Student Researcher",
         "org": "IT4LIA AI Factory, Sapienza University of Rome",
-        "text": "I design and develop the project’s synthetic data generation framework and the cluster infrastructure it runs on, as the undergraduate member of a team of faculty, PhD students and graduate researchers."
+        "text": "I design and build the project’s synthetic data framework and the cluster it runs on, as the undergraduate in a team of faculty, PhD students and graduate researchers."
       },
       {
         "period": "2022 – present",

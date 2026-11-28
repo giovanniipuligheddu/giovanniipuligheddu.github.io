@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Giovanni Maria Puligheddu — Ingegneria Informatica, Sapienza",
-    "description": "Studente di Ingegneria Informatica alla Sapienza e student researcher nell’IT4LIA AI Factory: sviluppa sistemi per la generazione di dati sintetici e l’infrastruttura distribuita su cui girano.",
+    "description": "Studente di Ingegneria Informatica alla Sapienza e student researcher nell’IT4LIA AI Factory. Sviluppo un framework che genera dataset sintetici per la ricerca sull’AI e il cluster Kubernetes su cui gira.",
     "ogLocale": "it_IT"
   },
   "nav": {
@@ -14,7 +14,7 @@
     "language": "Lingua"
   },
   "hero": {
-    "statement": "Costruisco sistemi per l’AI generativa: pipeline di dati sintetici e l’infrastruttura distribuita su cui girano.",
+    "statement": "Sviluppo un framework che genera dataset sintetici per la ricerca sull’AI, e il cluster che lo rimette in funzione in circa un minuto e mezzo quando una macchina si guasta.",
     "intro": "Studente all’ultimo anno della triennale in Ingegneria Informatica alla Sapienza di Roma e student researcher in IT4LIA, la AI Factory EuroHPC costruita attorno al supercomputer Leonardo.",
     "cv": "Scarica il CV",
     "email": "Scrivimi",
@@ -47,7 +47,7 @@
         "period": "Mar 2026 – oggi",
         "title": "Student Researcher",
         "org": "IT4LIA AI Factory, Sapienza Università di Roma",
-        "text": "Progetto e sviluppo il framework di generazione di dati sintetici del progetto e l’infrastruttura cluster su cui gira, come studente triennale in un gruppo di docenti, dottorandi e ricercatori."
+        "text": "Progetto e sviluppo il framework di dati sintetici del progetto e il cluster su cui gira, come studente triennale in un gruppo di docenti, dottorandi e ricercatori."
       },
       {
         "period": "2022 – oggi",

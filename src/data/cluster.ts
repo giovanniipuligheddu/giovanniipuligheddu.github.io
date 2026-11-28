@@ -286,7 +286,7 @@ const en: Copy = {
       rows: ['llm'],
       token: ['llm', 0],
       batch: true,
-      note: 'Load test: no errors up to 128 concurrent requests. Real rush hour from the web app: 500 text variants in 18 min 41 s.',
+      note: 'Measured: 128 concurrent requests without an error in the load test, and a real job from the web app, 500 text variants, in 18 min 41 s.',
     },
   ],
   failure: {
@@ -563,7 +563,7 @@ const it: Copy = {
       rows: ['llm'],
       token: ['llm', 0],
       batch: true,
-      note: 'Prova di carico: nessun errore fino a 128 richieste insieme. Rush hour vera dalla web app: 500 varianti di testo in 18 min 41 s.',
+      note: 'Misurato: 128 richieste concorrenti senza errori nella prova di carico, e un lavoro reale dalla web app, 500 varianti di testo, in 18 min 41 s.',
     },
   ],
   failure: {
