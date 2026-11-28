@@ -3,7 +3,7 @@
   Source of public/og-image.png, the preview shown when the site's link is shared.
   Render at 1200×630 (see README → "Update the link preview"). Same type, colours and
   title block as the site's hero; the matrix on the right is the steady state of the
-  cluster in the hero (yellow: in charge, outline: serving, dashed: standby).
+  cluster in the hero (teal: in charge, outline: serving, dashed: standby).
 -->
 <html lang="en">
   <head>
@@ -26,7 +26,7 @@
         grid-template-rows: 352px 1fr;
       }
       .band {
-        background: #ffc400;
+        background: #019e9b;
         display: grid;
         grid-template-columns: 176px 1fr;
         align-items: end;
@@ -44,9 +44,8 @@
         font-size: 124px;
         font-stretch: 62%;
         font-weight: 850;
-        line-height: 0.88;
+        line-height: 0.92;
         letter-spacing: -0.01em;
-        text-transform: uppercase;
         margin-bottom: -8px;
       }
       .body {
@@ -68,7 +67,7 @@
         font-stretch: 88%;
         font-weight: 700;
         text-decoration: underline;
-        text-decoration-color: #ffc400;
+        text-decoration-color: #019e9b;
         text-decoration-thickness: 5px;
         text-underline-offset: 6px;
         text-decoration-skip-ink: none;
@@ -84,7 +83,7 @@
         border: 2px solid #000;
         border-radius: 2px;
       }
-      .matrix i.lead { background: #ffc400; }
+      .matrix i.lead { background: #019e9b; }
       .matrix i.idle { border-style: dashed; border-color: #5b616b; }
       .matrix i.none { visibility: hidden; }
     </style>

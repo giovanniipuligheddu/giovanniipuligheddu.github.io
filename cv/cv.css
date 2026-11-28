@@ -33,7 +33,7 @@
   --ink: #000000;
   --muted: #3a3f47;
   --rule: #d9dce1;
-  --signal: #ffc400;
+  --signal: #019e9b;
 }
 
 * {
@@ -82,7 +82,7 @@ a {
   text-decoration: none;
 }
 
-/* ---------- Header: a yellow bar over the name, like the site's title block ---------- */
+/* ---------- Header: a teal bar over the name, like the site's title block ---------- */
 .page::before {
   content: '';
   display: block;

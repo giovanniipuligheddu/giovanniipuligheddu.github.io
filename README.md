@@ -48,7 +48,7 @@ cv/                          sources of the CV PDFs (HTML + CSS + static Archivo
 og/og.html                   source of public/og-image.png
 ```
 
-The look is a hardware datasheet: white paper, black type, one signal yellow used only as
+The look is a hardware datasheet: white paper, black type, one signal teal used only as
 a solid ground (never as text), heavy rules over section headings, thin rules only between
 table rows. Archivo is the only family; its width axis gives the condensed headings. Fonts
 are declared in `astro.config.mjs` (`fonts`), which also writes the preload and a

@@ -2,7 +2,7 @@
  * Design tokens: the only place where colours, type, space and motion are defined.
  * Components use these variables and never hard-code values.
  *
- * World: a hardware datasheet. White paper, black type, one signal yellow used as
+ * World: a hardware datasheet. White paper, black type, one signal teal used as
  * solid ground (the hero band, the primary button, what is "in charge" in the
  * cluster), never as text. One family, Archivo, in four widths.
  */
@@ -14,7 +14,7 @@
   --color-graphite: #3a3f47; /* secondary text, ~10:1 */
   --color-muted: #5b616b; /* tertiary text, 6.2:1 on paper */
   --color-rule: #d9dce1; /* table rows only */
-  --color-signal: #ffc400; /* ground only: ink on it is 11.5:1 */
+  --color-signal: #019e9b; /* ground only: ink on it is 6.3:1, never text on paper */
   --color-on-signal: #000000;
   --color-down: #c8102e; /* a machine or service that is offline */
   --color-band: var(--color-signal); /* the hero band */
@@ -84,15 +84,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* The datasheet at night: warm graphite paper, off-white ink. The yellow stays a
-       solid mark on small things; the large band turns to sheet with a yellow edge. */
+    /* The datasheet at night: warm graphite paper, off-white ink. The teal stays a
+       solid mark on small things; the large band turns to sheet with a teal edge. */
     --color-paper: #1f1e1c;
     --color-sheet: #2a2926;
     --color-ink: #ece9e2;
     --color-graphite: #cfcac0;
     --color-muted: #b3aea4;
     --color-rule: #3b3a37;
-    --color-signal: #ffc400;
+    --color-signal: #019e9b; /* 5:1 against the night paper */
     --color-on-signal: #1a1917;
     --color-down: #ff6b5e;
     --color-band: var(--color-sheet);

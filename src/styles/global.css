@@ -88,7 +88,7 @@ b {
   font-weight: var(--wght-strong);
 }
 
-/* Links: black type on a thick yellow underline; on hover the yellow fills behind. */
+/* Links: black type on a thick teal underline; on hover the teal fills behind. */
 a {
   color: var(--color-ink);
   text-decoration-line: underline;

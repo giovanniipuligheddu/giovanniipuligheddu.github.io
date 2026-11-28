@@ -28,7 +28,7 @@ const middle = rest.join(' ');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <!-- The title block: the one loud thing on the page, a yellow band like a datasheet's cover. -->
+  <!-- The title block: the one loud thing on the page, a teal band like a datasheet's cover. -->
   <div class="hero__band">
     <div class:list={['container hero__title-block', { 'hero__title-block--no-photo': !photo }]}>
       {photo && (
@@ -88,7 +88,7 @@ const middle = rest.join(' ');
     color: var(--color-band-ink);
   }
 
-  /* At night the band is a sheet with a yellow edge: the yellow stays a mark, not a glow. */
+  /* At night the band is a sheet with a teal edge: the colour stays a mark, not a glow. */
   @media (prefers-color-scheme: dark) {
     .hero__band {
       border-top: 6px solid var(--color-signal);
@@ -125,9 +125,8 @@ const middle = rest.join(' ');
     font-size: var(--text-display);
     font-stretch: var(--wdth-display);
     font-weight: var(--wght-display);
-    line-height: 0.88;
+    line-height: 0.92;
     letter-spacing: var(--track-display);
-    text-transform: uppercase;
     /* The last line's baseline, not its box, sits level with the photo's bottom edge. */
     margin-bottom: -0.07em;
   }
